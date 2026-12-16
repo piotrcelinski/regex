@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Część 1: Teoria i Symulatory — Wyrażenia Regularne (Regex) i Python</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --code-bg: #1e293b;
+      --code-text: #f8fafc;
+      --match-0: rgba(37, 99, 235, 0.22);
+      --match-0-border: #2563eb;
+      --match-1: rgba(13, 148, 136, 0.24);
+      --match-1-border: #0d9488;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --border-light: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --code-bg: #090d16;
+      --code-text: #e2e8f0;
+      --match-0: rgba(96, 165, 250, 0.28);
+      --match-0-border: #60a5fa;
+      --match-1: rgba(45, 212, 191, 0.28);
+      --match-1-border: #2dd4bf;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.68;
+      font-size: 16px;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      z-index: 1000;
+      transition: width 0.1s ease-out;
+    }
+
+    /* Module Switcher Top Bar */
+    nav.module-nav {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0.6rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.88rem;
+    }
+    .module-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .module-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .module-link {
+      text-decoration: none;
+      color: #cbd5e1;
+      padding: 0.35rem 0.75rem;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .module-link:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+    .module-link.current {
+      background: #2563eb;
+      color: #fff;
+      border-color: #3b82f6;
+    }
+    .module-link.nb-badge {
+      background: rgba(13, 148, 136, 0.22);
+      border-color: rgba(45, 212, 191, 0.4);
+      color: #5eead4;
+    }
+
+    /* Header */
+    header.hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+      color: #ffffff;
+      padding: 2.6rem 1.5rem 2.2rem;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+    .hero h1 {
+      margin: 0.4rem 0 0.75rem;
+      font-size: clamp(1.7rem, 3.1vw, 2.45rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 740px;
+      color: #e0f2fe;
+      font-size: 1.04rem;
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .theme-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      padding: 0.55rem 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,0.28); }
+
+    /* Layout */
+    .layout {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 940px) {
+      .layout { grid-template-columns: 1fr; }
+      aside.sidebar { position: static !important; }
+    }
+
+    /* Sidebar TOC */
+    aside.sidebar {
+      position: sticky;
+      top: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .sidebar h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 0.85rem;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.89rem;
+      padding: 0.4rem 0.65rem;
+      border-radius: 7px;
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .toc-list a:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .toc-list a.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+    .sidebar-next {
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-light);
+    }
+
+    /* Main Content Cards */
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 2.25rem;
+    }
+    section.chapter {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+    @media (max-width: 600px) {
+      section.chapter { padding: 1.35rem; }
+    }
+    .chapter-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.4rem;
+    }
+    section.chapter h2 {
+      margin: 0.2rem 0 1rem;
+      font-size: 1.62rem;
+      line-height: 1.28;
+    }
+    section.chapter h3 {
+      margin: 1.65rem 0 0.65rem;
+      font-size: 1.2rem;
+      color: var(--text);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin: 1.15rem 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.howto {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-soft);
+    }
+    .callout.danger {
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.96rem;
+    }
+
+    /* Inline code & Code blocks */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--surface-alt);
+      padding: 0.14rem 0.4rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-light);
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      margin: 1rem 0;
+    }
+    pre code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.1rem 0;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+    th, td {
+      padding: 0.7rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Interactive Sandbox Box */
+    .widget {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+      margin: 1.4rem 0;
+    }
+    .widget-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .widget-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .widget-guide {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      margin-bottom: 1rem;
+    }
+
+    /* Form controls inside widgets */
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      align-items: center;
+    }
+    label.field-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 0.3rem;
+      color: var(--text-muted);
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.93rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+    .regex-input-group {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 0.6rem;
+      font-family: var(--font-mono);
+    }
+    .regex-input-group span.slash {
+      color: var(--text-muted);
+      font-weight: 700;
+      user-select: none;
+    }
+    .regex-input-group input {
+      border: none;
+      background: transparent;
+      padding: 0.6rem 0.45rem;
+    }
+    .regex-input-group input:focus { outline: none; }
+
+    /* Buttons & Chips */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.52rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.05s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: translateY(1px); }
+    .btn.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn.secondary:hover { background: var(--surface-alt); }
+    .btn.accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn.sm {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.82rem;
+    }
+    .chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover, .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Highlight Output Display */
+    .highlight-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.93rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 3.2rem;
+      line-height: 1.75;
+    }
+    mark.m0 {
+      background: var(--match-0);
+      border-bottom: 2px solid var(--match-0-border);
+      color: inherit;
+      border-radius: 3px;
+      padding: 0.05rem 0.1rem;
+    }
+    mark.m1 {
+      background: var(--match-1);
+      border-bottom: 2px solid var(--match-1-border);
+      color: inherit;
+      border-radius: 3px;
+      padding: 0.05rem 0.1rem;
+    }
+    .status-line {
+      font-size: 0.85rem;
+      margin-top: 0.55rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .error-msg {
+      color: var(--danger);
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-top: 0.4rem;
+    }
+
+    /* Greedy Visualizer Characters */
+    .char-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      background: var(--surface);
+      padding: 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      margin: 0.75rem 0;
+    }
+    .char-cell {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 26px;
+      padding: 0.25rem 0.2rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-light);
+      background: var(--surface-alt);
+      font-size: 0.92rem;
+      transition: all 0.15s;
+    }
+    .char-cell small {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+    .char-cell.consumed {
+      background: rgba(217, 119, 6, 0.25);
+      border-color: var(--warn);
+      font-weight: 700;
+    }
+    .char-cell.backtracked {
+      background: rgba(220, 38, 38, 0.18);
+      border-color: var(--danger);
+      text-decoration: line-through;
+    }
+    .char-cell.matched {
+      background: rgba(22, 163, 74, 0.25);
+      border-color: var(--success);
+      font-weight: 700;
+    }
+    .char-cell.cursor {
+      outline: 2px solid var(--primary);
+      transform: translateY(-2px);
+    }
+
+    /* Token Explainer */
+    .token-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+    }
+    .token-item {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      align-items: center;
+    }
+    .token-code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      text-align: center;
+    }
+
+    /* Metric comparison boxes for Catastrophic Backtracking */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+      margin: 0.85rem 0;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+    .metric-card.bad { border-left: 4px solid var(--danger); }
+    .metric-card.good { border-left: 4px solid var(--success); }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0.2rem 0;
+    }
+
+    /* Exercise Cards & Quiz */
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+      margin-bottom: 1.15rem;
+    }
+    .exercise-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .diff-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .diff-badge.med { background: var(--warn-soft); color: var(--warn); }
+    .diff-badge.hard { background: var(--danger-soft); color: var(--danger); }
+
+    .feedback-box {
+      margin-top: 0.65rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .feedback-box.ok {
+      display: block;
+      background: var(--success-soft);
+      border: 1px solid var(--success);
+      color: var(--text);
+    }
+    .feedback-box.bad {
+      display: block;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn);
+      color: var(--text);
+    }
+
+    .quiz-q {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 1.1rem;
+      margin-bottom: 1rem;
+    }
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+    }
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--surface-alt);
+      transition: border-color 0.15s;
+    }
+    .quiz-opt:hover { border-color: var(--primary); }
+    .quiz-exp {
+      margin-top: 0.55rem;
+      font-size: 0.88rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .next-banner {
+      background: linear-gradient(135deg, var(--primary-soft), var(--accent-soft));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border-light);
+    }
+</style>
+<script type="text/javascript" nonce="0d17b18f385d4b5baba8e64c0cb" src="//local.adguard.org?ts=1797433331827&amp;type=content-script&amp;dmn=contribution-qw.usercontent.google.com&amp;url=https%3A%2F%2Fcontribution-qw.usercontent.google.com%2Fdownload%3Fc%3DCgxiYXJkX3N0b3JhZ2USUBINcmVzcG9uc2VfZGF0YRo_CjAwYjAyODM3NGYxMWYwODA1MDAwNjYyYzFmY2NiZDk0ODA4YmJjYjYxNjUxNjY4ODISCxIHEOuVnuO6ERgB%26filename%3D01_regex_teoria_symulatory.html%26opi%3D103135050&amp;app=chrome.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1&amp;stealth=1&amp;st-flash&amp;st-java&amp;st-dnt"></script><script type="text/javascript" nonce="0d17b18f385d4b5baba8e64c0cb" src="//local.adguard.org?ts=1797433331827&amp;name=AdGuard%20Assistant&amp;name=AdGuard%20Extra&amp;ust=Y29udHJpYnV0aW9uLXF3LnVzZXJjb250ZW50Lmdvb2dsZS5jb20ATiDj1XajtDAKTFZwtsk--RKfApFxlZX4gctrsfQQQKM.04HUzFhl39tTiL0bpxZTXg&amp;type=user-script"></script></head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <nav class="module-nav" aria-label="Nawigacja modułów kursu">
+    <div class="module-nav-inner">
+      <span><strong>Kurs: Wyrażenia Regularne i Python</strong></span>
+      <div class="module-links">
+        <a class="module-link current" href="01_regex_teoria_symulatory.html">📘 Część 1: Teoria i Symulatory</a>
+        <a class="module-link" href="02_regex_laboratorium_cwiczenia.html">🧪 Część 2: Laboratorium i Quiz →</a>
+        <span class="module-link nb-badge" title="Uruchom ten plik w Jupyter Notebook lub Google Colab">📓 03_regex_python_laboratorium.ipynb</span>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="badge-pill">Moduł 1 z 2 • Wprowadzenie od zera, symulatory i zaawansowane wzorce</span>
+        <h1>Wyrażenia Regularne (Regex) i język Python</h1>
+        <p>Kompletny, interaktywny podręcznik dla osób zaczynających od zera: od intuicji wzorców tekstowych, przez zachłanność silnika, standard POSIX, właściwości Unicode, asercje <em>lookaround</em> i katastrofalny nawrót, aż po moduły <code>re</code> i <code>regex</code> w Pythonie.</p>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" title="Przełącz motyw jasny/ciemny">🌓 Zmień motyw</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Spis treści">
+      <h2>Spis treści (Część 1)</h2>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#jak-korzystac">0. Struktura pakietu i obsługa</a></li>
+        <li><a href="#wprowadzenie">1. Czym jest Regex? (Od zera)</a></li>
+        <li><a href="#skladnia">2. Klocki składni i Dekoder</a></li>
+        <li><a href="#zachlannosc">3. Zachłanność vs Leniwość</a></li>
+        <li><a href="#posix">4. Klasy w standardzie POSIX</a></li>
+        <li><a href="#unicode">5. Właściwości Unicode (\p&#123;...&#125;)</a></li>
+        <li><a href="#lookaround">6. Lookaround i Backtracking</a></li>
+        <li><a href="#python">7. Regex w Pythonie (re i regex)</a></li>
+      </ul>
+      <div class="sidebar-next">
+        <a class="btn accent" style="width:100%;" href="02_regex_laboratorium_cwiczenia.html">Przejdź do Części 2 (Ćwiczenia) →</a>
+      </div>
+    </aside>
+
+    <main>
+      <!-- SEKCJA 0: INSTRUKCJA -->
+      <section class="chapter" id="jak-korzystac">
+        <span class="chapter-tag">Start • Organizacja materiału</span>
+        <h2>Struktura pakietu dydaktycznego i instrukcja obsługi</h2>
+        <p>Cały materiał został podzielony na <strong>trzy powiązane ze sobą pliki</strong>, które możesz otwierać lokalnie (wystarczy zapisać je w tym samym folderze) lub umieścić na hostingu / w Google Sites:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Plik</th>
+                <th>Przeznaczenie dydaktyczne</th>
+                <th>Sposób uruchomienia</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>01_regex_teoria_symulatory.html</code> <em>(ten plik)</em></td>
+                <td>Wykład od podstaw z 7 interaktywnymi symulatorami, dekoderem wzorców i generatorem kodu.</td>
+                <td>Dowolna przeglądarka internetowa (działa offline).</td>
+              </tr>
+              <tr>
+                <td><a href="02_regex_laboratorium_cwiczenia.html"><code>02_regex_laboratorium_cwiczenia.html</code></a></td>
+                <td>8 zadań praktycznych z automatycznym sprawdzaniem, integracją z <code>regex101.com</code>, warsztatem <code>re.sub()</code> i quizem.</td>
+                <td>Dowolna przeglądarka (połączony linkami z Częścią 1).</td>
+              </tr>
+              <tr>
+                <td><code>03_regex_python_laboratorium.ipynb</code></td>
+                <td>Interaktywny notatnik Pythona z przykładami kodu, pomiarem czasu <em>backtrackingu</em> oraz zadaniami z testami <code>assert</code>.</td>
+                <td>Jupyter Notebook, VS Code lub Google Colab.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout howto">
+          <div class="callout-title">🧭 Jak korzystać z części interaktywnych w tym pliku?</div>
+          <ul>
+            <li><strong>Piaskownice na żywo (Rozdziały 1, 4, 5, 6, 7):</strong> Wpisuj własne wzorce w pola oznaczone ukośnikami <code>/wzorzec/</code> lub klikaj gotowe przyciski z przykładami (<em>presety</em>). Dopasowane fragmenty tekstu podświetlają się automatycznie w czasie rzeczywistym (naprzemiennie na niebiesko i turkusowo, aby łatwo odróżnić sąsiadujące trafienia).</li>
+            <li><strong>Dekoder wzorca (Rozdział 2):</strong> Wklej dowolne wyrażenie regularne, aby rozłożyć je na czynniki pierwsze i przeczytać po polsku, co oznacza każdy operator.</li>
+            <li><strong>Symulator zachłanności krok po kroku (Rozdział 3):</strong> Użyj przycisków <code>Następny krok</code>, <code>Poprzedni krok</code> oraz <code>Odtwórz</code>, aby prześledzić pożeranie znaków i nawroty silnika.</li>
+            <li><strong>Symulator katastrofalnego nawrotu (Rozdział 6):</strong> Przesuwaj suwak długości tekstu wejściowego <code>N</code>, aby porównać wykładniczy wzrost liczby kroków $O(2^N)$ z bezpiecznym wzorcem liniowym $O(N)$.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ROZDZIAŁ 1: WPROWADZENIE -->
+      <section class="chapter" id="wprowadzenie">
+        <span class="chapter-tag">Rozdział 1 • Podstawy od zera</span>
+        <h2>Czym są wyrażenia regularne i po co istnieją?</h2>
+        <p>Wyobraź sobie, że masz dokument tekstowy na 500 stron i musisz znaleźć w nim wszystkie <strong>polskie kody pocztowe</strong> (np. <code>02-787</code>, <code>30-059</code>). Zwykłe wyszukiwanie (<code>Ctrl+F</code>) zawodzi, bo nie wiesz, jakie dokładnie cyfry wystąpią — wiesz tylko, jaki mają <strong>kształt (wzorzec)</strong>: <em>dwie cyfry, myślnik, trzy cyfry</em>.</p>
+        <p><strong>Wyrażenie regularne</strong> (ang. <em>regular expression</em>, w skrócie <strong>regex</strong> lub <strong>regexp</strong>) to właśnie taki zwięzły zapis opisujący wzorzec tekstu. Zamiast szukać konkretnego słowa, opisujesz regułę, którą fragment tekstu musi spełnić.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Zastosowanie</th>
+                <th>Przykładowy problem</th>
+                <th>Przykładowy wzorzec</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Walidacja formularzy</strong></td>
+                <td>Sprawdzenie, czy kod pocztowy ma format <code>XX-XXX</code></td>
+                <td><code>^\d&#123;2&#125;-\d&#123;3&#125;$</code></td>
+              </tr>
+              <tr>
+                <td><strong>Ekstrakcja informacji</strong></td>
+                <td>Wyciągnięcie wszystkich adresów e-mail z treści strony</td>
+                <td><code>[\w.+-]+@[\w-]+\.[\w.-]+</code></td>
+              </tr>
+              <tr>
+                <td><strong>Czyszczenie danych (NLP)</strong></td>
+                <td>Usunięcie nadmiarowych spacji lub tagów HTML</td>
+                <td><code>\s&#123;2,&#125;</code> lub <code>&lt;[^&gt;]+&gt;</code></td>
+              </tr>
+              <tr>
+                <td><strong>Analiza logów serwera</strong></td>
+                <td>Znalezienie wpisów z kodem błędu HTTP 4xx lub 5xx</td>
+                <td><code>\b[45]\d&#123;2&#125;\b</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="widget" id="widgetIntro">
+          <div class="widget-header">
+            <span class="widget-title">🔬 Demonstracja 1: Pierwsza piaskownica Regex</span>
+          </div>
+          <div class="widget-guide">
+            <strong>Jak korzystać:</strong> Kliknij jeden z przycisków poniżej, aby załadować gotowy wzorzec, albo wpisz własny wzorzec w pole <em>Wyrażenie regularne</em>. Obserwuj, które fragmenty tekstu zostaną podświetlone na dole.
+          </div>
+          <div class="chip-bar" id="introPresets">
+            <button type="button" class="chip active" data-pat="\d&#123;2&#125;-\d&#123;3&#125;">Kody pocztowe (\d&#123;2&#125;-\d&#123;3&#125;)</button>
+            <button type="button" class="chip" data-pat="\d+">Wszystkie liczby (\d+)</button>
+            <button type="button" class="chip" data-pat="[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+">Słowa z wielkiej litery</button>
+            <button type="button" class="chip" data-pat="[\w.-]+@[\w.-]+\.\w+">Adresy e-mail</button>
+          </div>
+          <div class="field-row">
+            <div style="flex:1; min-width:240px;">
+              <label class="field-label" for="introPat">Wyrażenie regularne:</label>
+              <div class="regex-input-group">
+                <span class="slash">/</span>
+                <input type="text" id="introPat" value="\d&#123;2&#125;-\d&#123;3&#125;" />
+                <span class="slash">/g</span>
+              </div>
+            </div>
+          </div>
+          <label class="field-label" for="introText">Tekst przeszukiwany (możesz go edytować):</label>
+          <textarea id="introText" rows="3">Uniwersytet Warszawski, ul. Krakowskie Przedmieście 26/28, 00-927 Warszawa. Kontakt: rekrutacja@uw.edu.pl lub tel. 22 552 00 00. Oddział Kraków: 30-059 Kraków.</textarea>
+          <div id="introErr" class="error-msg"></div>
+          <label class="field-label" style="margin-top:0.75rem;">Wynik dopasowania na żywo:</label>
+          <div class="highlight-box" id="introOut"></div>
+          <div class="status-line" id="introStats"></div>
+        </div>
+      </section>
+
+      <!-- ROZDZIAŁ 2: SKŁADNIA -->
+      <section class="chapter" id="skladnia">
+        <span class="chapter-tag">Rozdział 2 • Alfabet wyrażeń regularnych</span>
+        <h2>Podstawowe klocki składni: literały, metaznaki i klasy</h2>
+        <p>W wyrażeniach regularnych większość znaków (np. <code>a</code>, <code>7</code>, <code>@</code>) oznacza po prostu samą siebie — nazywamy je <strong>literałami</strong>. Istnieje jednak 14 znaków specjalnych (tzw. <strong>metaznaków</strong>), które pełnią funkcję operatorów:</p>
+        <p><code>.</code> &nbsp; <code>^</code> &nbsp; <code>$</code> &nbsp; <code>*</code> &nbsp; <code>+</code> &nbsp; <code>?</code> &nbsp; <code>&#123;</code> &nbsp; <code>&#125;</code> &nbsp; <code>[</code> &nbsp; <code>]</code> &nbsp; <code>\</code> &nbsp; <code>|</code> &nbsp; <code>(</code> &nbsp; <code>)</code></p>
+        <p>Jeśli chcesz wyszukać metaznak dosłownie (np. kropkę na końcu zdania albo znak zapytania), musisz poprzedzić go ukośnikiem wstecznym: <code>\.</code> lub <code>\?</code> (tzw. <em>escaping</em>).</p>
+
+        <h3>1. Klasy znaków i skróty</h3>
+        <p>Nawiasy kwadratowe <code>[...]</code> definiują <strong>klasę znaków</strong> — dopasowują <strong>dokładnie jeden</strong> znak spośród wymienionych wewnątrz.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Zapis</th>
+                <th>Znaczenie</th>
+                <th>Przykład dopasowania</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>.</code></td>
+                <td>Dowolny znak z wyjątkiem znaku nowej linii (<code>\n</code>)</td>
+                <td><code>k.t</code> dopasuje <code>kot</code>, <code>kat</code>, <code>k9t</code></td>
+              </tr>
+              <tr>
+                <td><code>[abc]</code></td>
+                <td>Jeden ze znaków: <code>a</code>, <code>b</code> lub <code>c</code></td>
+                <td><code>[kmp]ot</code> dopasuje <code>kot</code>, <code>mot</code>, <code>pot</code></td>
+              </tr>
+              <tr>
+                <td><code>[a-z]</code>, <code>[0-9]</code></td>
+                <td>Zakres znaków według kolejności kodów znaków</td>
+                <td><code>[0-9]</code> oznacza dowolną cyfrę ASCII</td>
+              </tr>
+              <tr>
+                <td><code>[^0-9]</code></td>
+                <td><strong>Negacja klasy</strong>: dowolny znak OPRÓCZ cyfr (daszek <code>^</code> tuż po <code>[</code>)</td>
+                <td><code>[^0-9]</code> dopasuje <code>a</code>, <code>!</code>, spację</td>
+              </tr>
+              <tr>
+                <td><code>\d</code> / <code>\D</code></td>
+                <td>Cyfra (<em>digit</em>) / znak niebędący cyfrą</td>
+                <td><code>\d\d</code> dopasuje <code>42</code></td>
+              </tr>
+              <tr>
+                <td><code>\w</code> / <code>\W</code></td>
+                <td>Znak słowa (litera, cyfra lub <code>_</code>) / znak spoza słowa</td>
+                <td>W Pythonie 3 <code>\w</code> obejmuje też polskie litery (<code>ą, ę, ł...</code>)!</td>
+              </tr>
+              <tr>
+                <td><code>\s</code> / <code>\S</code></td>
+                <td>Biały znak (spacja, tabulator <code>\t</code>, nowa linia <code>\n</code>) / znak niebiały</td>
+                <td><code>a\sb</code> dopasuje <code>a b</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>2. Kotwice (Anchors) i granice słów</h3>
+        <p>Kotwice nie dopasowują żadnego konkretnego znaku — sprawdzają <strong>pozycję</strong> w tekście (mają zerową szerokość):</p>
+        <ul>
+          <li><code>^</code> — początek tekstu (lub początek wiersza przy włączonej fladze wielowierszowej <code>re.MULTILINE</code>).</li>
+          <li><code>$</code> — koniec tekstu (lub koniec wiersza przy fladze <code>re.MULTILINE</code>).</li>
+          <li><code>\A</code> oraz <code>\Z</code> — bezwzględny początek i koniec całego łańcucha w Pythonie (niezależnie od flagi <code>MULTILINE</code>).</li>
+          <li><code>\b</code> — <strong>granica słowa</strong> (miejsce pomiędzy znakiem <code>\w</code> a znakiem <code>\W</code> lub początkiem/końcem tekstu). Np. <code>\bkot\b</code> dopasuje słowo <code>kot</code>, ale nie dopasuje go wewnątrz wyrazu <code>kotlet</code>.</li>
+        </ul>
+
+        <h3>3. Alternatywa <code>|</code> oraz Grupowanie <code>(...)</code></h3>
+        <ul>
+          <li><code>tak|nie</code> — dopasowuje <code>tak</code> ALBO <code>nie</code>.</li>
+          <li><code>(ab)+</code> — nawiasy okrągłe grupują fragment wzorca (tu: powtarza całą sylabę <code>ab</code>, np. <code>ababab</code>) oraz <strong>przechwytują</strong> dopasowany tekst do pamięci silnika (grupa nr 1).</li>
+          <li><code>(?:ab)+</code> — <strong>grupa nieprzechwytująca</strong> (grupuje bez zapisywania w pamięci, szybsza i czystsza).</li>
+          <li><code>(?P&lt;rok&gt;\d&#123;4&#125;)</code> — <strong>grupa nazwana</strong> w Pythonie (dostępna później przez <code>match.group('rok')</code>).</li>
+          <li><code>\1</code> — <strong>odwołanie wsteczne</strong> (<em>backreference</em>): dopasowuje dokładnie ten sam tekst, który wcześniej złapała grupa nr 1 (np. <code>\b(\w+)\s+\1\b</code> wykrywa powtórzone słowa typu <code>bardzo bardzo</code>).</li>
+        </ul>
+
+        <div class="widget">
+          <div class="widget-header">
+            <span class="widget-title">🧩 Interaktywny Dekoder Wzorca (Regex X-Ray)</span>
+          </div>
+          <div class="widget-guide">
+            <strong>Jak korzystać:</strong> Wpisz własne wyrażenie regularne lub wybierz przykład, a dekoder rozłoży wzorzec na kolejne elementy i wyjaśni ich działanie po polsku (obsługuje również asercje <code>(?=...)</code>, <code>(?&lt;=...)</code> i grupy atomowe).
+          </div>
+          <div class="chip-bar" id="decoderPresets">
+            <button type="button" class="chip active" data-pat="^\d&#123;2&#125;-\d&#123;3&#125;$">^\d&#123;2&#125;-\d&#123;3&#125;$</button>
+            <button type="button" class="chip" data-pat="\b(\w+)\s+\1\b">\b(\w+)\s+\1\b</button>
+            <button type="button" class="chip" data-pat="(?P&lt;dzien&gt;\d&#123;2&#125;)\.(?P&lt;miesiac&gt;\d&#123;2&#125;)\.(?P&lt;rok&gt;\d&#123;4&#125;)">Data z grupami nazwanymi</button>
+            <button type="button" class="chip" data-pat="(?&lt;=\$)\d+(?=\s*USD)">Lookbehind + Lookahead</button>
+          </div>
+          <label class="field-label" for="decoderInput">Wzorzec do analizy:</label>
+          <input type="text" id="decoderInput" value="^\d&#123;2&#125;-\d&#123;3&#125;$" />
+          <div class="token-grid" id="decoderOut"></div>
+        </div>
+      </section>
+
+      <!-- ROZDZIAŁ 3: ZACHŁANNOŚĆ -->
+      <section class="chapter" id="zachlannosc">
+        <span class="chapter-tag">Rozdział 3 • Kluczowy mechanizm silnika</span>
+        <h2>Zachłanność (Greedy) vs Leniwość (Lazy) wyrażeń</h2>
+        <p>Kwantyfikatory określają, ile razy poprzedzający element może wystąpić: <code>*</code> (0 lub więcej razy), <code>+</code> (1 lub więcej razy), <code>?</code> (0 lub 1 raz), <code>&#123;n,m&#125;</code> (od <code>n</code> do <code>m</code> razy).</p>
+        <p>To miejsce, w którym początkujący najczęściej wpadają w pułapkę! Domyślnie wszystkie kwantyfikatory w Pythonie i większości silników (NFA) są <strong>zachłanne (greedy)</strong>.</p>
+
+        <div class="callout warn">
+          <div class="callout-title">⚠️ Co oznacza „zachłanność” silnika Regex?</div>
+          Wyobraź sobie tekst: <code>&lt;b&gt;Ala&lt;/b&gt; i &lt;b&gt;Ola&lt;/b&gt;</code> oraz wzorzec <code>&lt;.*&gt;</code>.<br/>
+          Początkujący spodziewają się dwóch dopasowań: <code>&lt;b&gt;</code> oraz <code>&lt;/b&gt;</code>. Tymczasem silnik dopasuje <strong>cały napis od początku do końca</strong>: <code>&lt;b&gt;Ala&lt;/b&gt; i &lt;b&gt;Ola&lt;/b&gt;</code>!<br/>
+          <strong>Dlaczego?</strong> Ponieważ zachłanny <code>.*</code> od razu „pożera” wszystkie znaki aż do samego końca tekstu, a następnie cofa się znak po znaku (wykonuje tzw. <em>backtracking</em>), aż znajdzie pierwszy znak pasujący do <code>&gt;</code> — czyli ostatni nawias ostrokątny w całym tekście!
+        </div>
+
+        <h3>Jak okiełznać zachłanność? Trzy metody:</h3>
+        <ol>
+          <li><strong>Kwantyfikator leniwy (Lazy / Reluctant):</strong> Dodaj znak zapytania <code>?</code> tuż za kwantyfikatorem (<code>*?</code>, <code>+?</code>, <code>??</code>, <code>&#123;n,m&#125;?</code>). Wzorzec <code>&lt;.*?&gt;</code> sprawia, że silnik bierze <em>jak najmniej</em> znaków i przy każdym kolejnym znaku sprawdza, czy może już dopasować zamykające <code>&gt;</code>.</li>
+          <li><strong>Zanegowana klasa znaków (najlepsza wydajność!):</strong> Zamiast <code>&lt;.*?&gt;</code> napisz <code>&lt;[^&gt;]*&gt;</code> („znak <code>&lt;</code>, potem dowolna liczba znaków <em>niebędących</em> <code>&gt;</code>, potem <code>&gt;</code>”). Unika zbędnych nawrotów silnika.</li>
+          <li><strong>Kwantyfikatory zaborcze (Possessive — Python 3.11+):</strong> Zapis <code>*+</code>, <code>++</code>, <code>?+</code> działa zachłannie, ale <strong>nigdy nie oddaje</strong> raz dopasowanych znaków (wyłącza <em>backtracking</em>).</li>
+        </ol>
+
+        <div class="widget" id="greedyWidget">
+          <div class="widget-header">
+            <span class="widget-title">🎬 Demonstracja 2: Symulator Zachłanności i Nawrotów Krok po Kroku</span>
+          </div>
+          <div class="widget-guide">
+            <strong>Jak korzystać:</strong> Wybierz tryb działania kwantyfikatora (<strong>Zachłanny</strong> vs <strong>Leniwy</strong> vs <strong>Zanegowana klasa</strong>), a następnie klikaj <code>Następny krok →</code> lub <code>▶ Odtwórz animację</code>. Kolor <span style="background:rgba(217,119,6,0.25); padding:0 4px; border-radius:3px;">pomarańczowy</span> pokazuje znaki pochłonięte przez kwantyfikator, <span style="background:rgba(220,38,38,0.18); padding:0 4px; border-radius:3px;">czerwony przekreślony</span> oznacza cofanie się silnika (<em>backtracking</em>), a <span style="background:rgba(22,163,74,0.25); padding:0 4px; border-radius:3px;">zielony</span> finalne dopasowanie.
+          </div>
+
+          <div class="chip-bar" id="greedyModeBar">
+            <button type="button" class="chip active" data-mode="greedy">1. Zachłanny: &lt;.*&gt;</button>
+            <button type="button" class="chip" data-mode="lazy">2. Leniwy: &lt;.*?&gt;</button>
+            <button type="button" class="chip" data-mode="negated">3. Zanegowana klasa: &lt;[^&gt;]*&gt;</button>
+          </div>
+
+          <div class="char-strip" id="greedyStrip" aria-label="Wizualizacja znaków"></div>
+
+          <div class="callout" id="greedyNarration" style="margin:0.75rem 0; min-height:4.2rem;"></div>
+
+          <div class="field-row">
+            <button type="button" class="btn secondary sm" id="greedyPrev">← Poprzedni krok</button>
+            <button type="button" class="btn sm" id="greedyNext">Następny krok →</button>
+            <button type="button" class="btn accent sm" id="greedyPlay">▶ Odtwórz animację</button>
+            <button type="button" class="btn secondary sm" id="greedyReset">↺ Reset</button>
+            <span id="greedyStepCounter" style="font-size:0.85rem; color:var(--text-muted); margin-left:auto;"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROZDZIAŁ 4: POSIX -->
+      <section class="chapter" id="posix">
+        <span class="chapter-tag">Rozdział 4 • Standardy uniksowe i zgodność</span>
+        <h2>Klasy znaków w standardzie POSIX</h2>
+        <p>W starszych narzędziach uniksowych (<code>grep</code>, <code>sed</code>, <code>awk</code>), bazach danych (PostgreSQL, Oracle) oraz w dokumentacji PCRE spotkasz nazwane klasy znaków zapisywane w standardzie <strong>POSIX</strong> w postaci <code>[:nazwa:]</code>.</p>
+
+        <div class="callout danger">
+          <div class="callout-title">🚨 Krytyczna pułapka składniowa: podwójne nawiasy!</div>
+          Zapis <code>[:digit:]</code> <strong>NIE jest</strong> samodzielną klasą znaków! W standardzie POSIX <code>[:digit:]</code> to jedynie element, który można umieścić <em>wewnątrz</em> zwykłej klasy znaków <code>[...]</code>. Dlatego poprawny zapis to <code>[[:digit:]]</code> (lub np. <code>[[:alpha:][:digit:]_]</code>). Jeśli napiszesz samo <code>[:digit:]</code>, silnik potraktuje to jak zbiór 7 znaków: <code>:</code>, <code>d</code>, <code>i</code>, <code>g</code>, <code>t</code>!
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Klasa POSIX</th>
+                <th>Opis znaczenia</th>
+                <th>Odpowiednik klasyczny (ASCII)</th>
+                <th>Odpowiednik Unicode</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>[[:alnum:]]</code></td><td>Znaki alfanumeryczne (litery i cyfry)</td><td><code>[a-zA-Z0-9]</code></td><td><code>[\p&#123;L&#125;\p&#123;N&#125;]</code></td></tr>
+              <tr><td><code>[[:alpha:]]</code></td><td>Wszystkie litery (małe i wielkie)</td><td><code>[a-zA-Z]</code></td><td><code>\p&#123;L&#125;</code></td></tr>
+              <tr><td><code>[[:ascii:]]</code></td><td>Znaki ASCII o kodach 0–127</td><td><code>[\x00-\x7F]</code></td><td><code>[\x00-\x7F]</code></td></tr>
+              <tr><td><code>[[:blank:]]</code></td><td>Spacja i tabulator poziomy</td><td><code>[ \t]</code></td><td><code>[\p&#123;Zs&#125;\t]</code></td></tr>
+              <tr><td><code>[[:cntrl:]]</code></td><td>Znaki sterujące (np. <code>\n</code>, <code>\r</code>, <code>\0</code>)</td><td><code>[\x00-\x1F\x7F]</code></td><td><code>\p&#123;Cc&#125;</code></td></tr>
+              <tr><td><code>[[:digit:]]</code></td><td>Cyfry dziesiętne</td><td><code>[0-9]</code></td><td><code>\p&#123;Nd&#125;</code></td></tr>
+              <tr><td><code>[[:graph:]]</code></td><td>Znaki widoczne (bez spacji i sterujących)</td><td><code>[\x21-\x7E]</code></td><td><code>[^\p&#123;Z&#125;\p&#123;C&#125;]</code></td></tr>
+              <tr><td><code>[[:lower:]]</code></td><td>Małe litery</td><td><code>[a-z]</code></td><td><code>\p&#123;Ll&#125;</code></td></tr>
+              <tr><td><code>[[:print:]]</code></td><td>Znaki drukowalne (<code>[:graph:]</code> + spacja)</td><td><code>[\x20-\x7E]</code></td><td><code>\P&#123;C&#125;</code></td></tr>
+              <tr><td><code>[[:punct:]]</code></td><td>Znaki interpunkcyjne i symbole</td><td><code>[!"#$%&amp;'()*+,-./:;&lt;=&gt;?@[\]^_`&#123;|&#125;~]</code></td><td><code>[\p&#123;P&#125;\p&#123;S&#125;]</code></td></tr>
+              <tr><td><code>[[:space:]]</code></td><td>Wszystkie białe znaki</td><td><code>[ \t\r\n\v\f]</code></td><td><code>\s</code></td></tr>
+              <tr><td><code>[[:upper:]]</code></td><td>Wielkie litery</td><td><code>[A-Z]</code></td><td><code>\p&#123;Lu&#125;</code></td></tr>
+              <tr><td><code>[[:word:]]</code></td><td>Rozszerzenie: litery, cyfry i podkreślnik</td><td><code>[a-zA-Z0-9_]</code></td><td><code>\w</code></td></tr>
+              <tr><td><code>[[:xdigit:]]</code></td><td>Cyfry szesnastkowe (HEX)</td><td><code>[0-9A-Fa-f]</code></td><td><code>[0-9A-Fa-f]</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p><strong>Jak Python traktuje klasy POSIX?</strong> Standardowy moduł <code>re</code> w Pythonie <strong>nie wspiera</strong> zapisu <code>[[:alpha:]]</code>. Jeśli jednak zainstalujesz popularną bibliotekę <code>regex</code> (<code>pip install regex</code>), klasy POSIX działają od ręki!</p>
+
+        <div class="widget">
+          <div class="widget-header">
+            <span class="widget-title">🧪 Interaktywny Tester Klas POSIX</span>
+          </div>
+          <div class="widget-guide">
+            <strong>Jak korzystać:</strong> Wybierz klasę POSIX z listy lub wpisz własny wzorzec zawierający klasy POSIX (np. <code>#[[:xdigit:]]&#123;6&#125;</code> dla kolorów HEX), a następnie przełącz tryb między ASCII i Unicode, aby zobaczyć różnicę dla polskich znaków.
+          </div>
+          <div class="chip-bar" id="posixPresets">
+            <button type="button" class="chip active" data-pat="[[:alpha:]]+">[[:alpha:]]+ (słowa)</button>
+            <button type="button" class="chip" data-pat="[[:digit:]]+">[[:digit:]]+ (liczby)</button>
+            <button type="button" class="chip" data-pat="#[[:xdigit:]]&#123;6&#125;">#[[:xdigit:]]&#123;6&#125; (kolory HEX)</button>
+            <button type="button" class="chip" data-pat="[[:punct:]]+">[[:punct:]]+ (interpunkcja)</button>
+            <button type="button" class="chip" data-pat="[[:upper:]][[:lower:]]+">[[:upper:]][[:lower:]]+ (imiona)</button>
+          </div>
+          <div class="field-row">
+            <div style="flex:2; min-width:220px;">
+              <label class="field-label" for="posixPat">Wzorzec ze składnią POSIX:</label>
+              <input type="text" id="posixPat" value="[[:alpha:]]+" />
+            </div>
+            <div style="flex:1; min-width:170px;">
+              <label class="field-label" for="posixMode">Zakres znaków:</label>
+              <select id="posixMode">
+                <option value="unicode">Tryb Unicode (polskie znaki)</option>
+                <option value="ascii">Tryb ścisły ASCII (tylko A-Z)</option>
+              </select>
+            </div>
+          </div>
+          <label class="field-label" for="posixText">Tekst testowy:</label>
+          <textarea id="posixText" rows="2">Zażółć gęślą jaźń! Kolor tła: #2563EB, kod błędu: 404, temperatura: -12°C.</textarea>
+          <div id="posixErr" class="error-msg"></div>
+          <div class="highlight-box" id="posixOut" style="margin-top:0.65rem;"></div>
+          <div class="status-line" id="posixInfo"></div>
+        </div>
+      </section>
+
+      <!-- ROZDZIAŁ 5: UNICODE -->
+      <section class="chapter" id="unicode">
+        <span class="chapter-tag">Rozdział 5 • Tekst wielojęzyczny i międzynarodowy</span>
+        <h2>Właściwości Unicode (<code>\p&#123;...&#125;</code> i <code>\P&#123;...&#125;</code>)</h2>
+        <p>Współczesne aplikacje przetwarzają teksty w dziesiątkach języków, zawierające znaki diakrytyczne (<code>ą, ć, ę, ł, ü, ñ, ç</code>), różne alfabety (łaciński, cyrylica, grecki, arabski), symbole walut (<code>zł, €, £, ¥</code>) oraz emoji. Zakres <code>[a-zA-Z]</code> obejmuje wyłącznie 52 litery alfabetu angielskiego!</p>
+        <p>Standard <strong>Unicode</strong> przypisuje każdemu ze ponad 150 000 znaków zestaw metadanych, tzw. <strong>właściwości Unicode (Unicode Properties)</strong>. W wyrażeniach regularnych odwołujemy się do nich przez <code>\p&#123;właściwość&#125;</code> (dopasuj) oraz <code>\P&#123;właściwość&#125;</code> (negacja — dopasuj wszystko oprócz tej właściwości).</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Właściwość</th>
+                <th>Kategoria ogólna Unicode</th>
+                <th>Przykłady znaków</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>\p&#123;L&#125;</code></td><td><strong>Letter</strong> — dowolna litera w dowolnym języku</td><td><code>a, Z, ą, Ł, ü, Д, Ω, 漢</code></td></tr>
+              <tr><td><code>\p&#123;Lu&#125;</code></td><td><strong>Uppercase Letter</strong> — wielka litera</td><td><code>A, Ć, Ś, Ż, Д, Ω</code></td></tr>
+              <tr><td><code>\p&#123;Ll&#125;</code></td><td><strong>Lowercase Letter</strong> — mała litera</td><td><code>a, ć, ś, ż, д, ω</code></td></tr>
+              <tr><td><code>\p&#123;N&#125;</code></td><td><strong>Number</strong> — dowolny znak liczbowy (w tym ułamki, cyfry rzymskie)</td><td><code>0–9, ½, Ⅳ, ²</code></td></tr>
+              <tr><td><code>\p&#123;Nd&#125;</code></td><td><strong>Decimal Number</strong> — cyfra dziesiętna</td><td><code>0, 1, 2, ..., 9</code></td></tr>
+              <tr><td><code>\p&#123;P&#125;</code></td><td><strong>Punctuation</strong> — znak interpunkcyjny</td><td><code>., ! ? „ ” — ( )</code></td></tr>
+              <tr><td><code>\p&#123;S&#125;</code></td><td><strong>Symbol</strong> — symbole matematyczne, waluty, emoji</td><td><code>+, =, €, £, ©, 🚀</code></td></tr>
+              <tr><td><code>\p&#123;Z&#125;</code></td><td><strong>Separator</strong> — spacje i separatory Unicode (w tym twarda spacja <code>U+00A0</code>)</td><td><code>' ', \u00A0, \u2003</code></td></tr>
+              <tr><td><code>\p&#123;Script=Latin&#125;</code></td><td><strong>Skrypt (alfabet)</strong> — znaki należące do danego pisma</td><td><code>A, ą, é, ñ</code> (nie dopasuje cyrylicy <code>Д</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <div class="callout-title">🐍 Jak używać właściwości Unicode w Pythonie?</div>
+          Wbudowany moduł <code>re</code> <strong>nie obsługuje</strong> składni <code>\p&#123;L&#125;</code> (zgłosi błąd <code>re.error: bad escape \p</code>). W Pythonie masz dwa wyjścia:
+          <ul style="margin:0.4rem 0 0;">
+            <li><strong>Opcja A (wbudowany <code>re</code>):</strong> Korzystaj ze skrótów <code>\w</code>, <code>\d</code>, <code>\s</code>, które w Pythonie 3 są domyślnie zgodne z Unicode (np. <code>[^\W\d_]</code> oznacza dowolną literę Unicode!).</li>
+            <li><strong>Opcja B (biblioteka <code>regex</code>):</strong> Zainstaluj <code>pip install regex</code> i używaj pełnej składni <code>regex.findall(r"\p&#123;L&#125;+", tekst)</code> oraz <code>\p&#123;Script=Cyrillic&#125;</code>.</li>
+          </ul>
+        </div>
+
+        <div class="widget">
+          <div class="widget-header">
+            <span class="widget-title">🌍 Interaktywny Eksplorator Właściwości Unicode</span>
+          </div>
+          <div class="widget-guide">
+            <strong>Jak korzystać:</strong> Kliknij wybraną kategorię Unicode poniżej, aby zobaczyć, które znaki z wielojęzycznego tekstu zostaną wyodrębnione. Poniżej zobaczysz też dokładny zapis odpowiadający temu zapytaniu w Pythonie.
+          </div>
+          <div class="chip-bar" id="uniPresets">
+            <button type="button" class="chip active" data-pat="\p&#123;L&#125;+">\p&#123;L&#125;+ (wszystkie litery)</button>
+            <button type="button" class="chip" data-pat="\p&#123;Lu&#125;">\p&#123;Lu&#125; (wielkie litery)</button>
+            <button type="button" class="chip" data-pat="\p&#123;Ll&#125;+">\p&#123;Ll&#125;+ (ciągi małych liter)</button>
+            <button type="button" class="chip" data-pat="\p&#123;N&#125;+">\p&#123;N&#125;+ (wszystkie liczby, w tym ½ i Ⅳ)</button>
+            <button type="button" class="chip" data-pat="\p&#123;S&#125;">\p&#123;S&#125; (symbole i emoji)</button>
+            <button type="button" class="chip" data-pat="\p&#123;P&#125;">\p&#123;P&#125; (interpunkcja)</button>
+            <button type="button" class="chip" data-pat="\p&#123;Script=Cyrillic&#125;+">\p&#123;Script=Cyrillic&#125;+ (cyrylica)</button>
+          </div>
+          <label class="field-label" for="uniText">Wielojęzyczny tekst testowy:</label>
+          <textarea id="uniText" rows="2">Cena: 199,99 € (czyli ½ kwoty bazowej z rozdziału Ⅳ). Miasto: Łódź, München, Київ! 🚀✨</textarea>
+          <div class="highlight-box" id="uniOut" style="margin-top:0.65rem;"></div>
+          <div class="status-line" id="uniStats"></div>
+        </div>
+      </section>
+
+      <!-- ROZDZIAŁ 6: LOOKAROUND & CATASTROPHIC BACKTRACKING -->
+      <section class="chapter" id="lookaround">
+        <span class="chapter-tag">Rozdział 6 • Wzorce kontekstowe i wydajność</span>
+        <h2>Asercje Lookaround oraz Katastrofalny Nawrót</h2>
+
+        <h3>1. Asercje o zerowej szerokości: Lookahead i Lookbehind</h3>
+        <p>Czasami chcesz dopasować fragment tekstu <strong>tylko wtedy, gdy przed nim lub po nim znajduje się określony kontekst</strong>, ale <strong>nie chcesz włączać tego kontekstu</strong> do finalnego wyniku dopasowania. Do tego służą asercje <em>lookaround</em> (sprawdzanie w przód i wstecz) — podobnie jak kotwice <code>\b</code>, mają one <strong>zerową szerokość</strong> (nie „zużywają” znaków).</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nazwa</th>
+                <th>Składnia</th>
+                <th>Znaczenie</th>
+                <th>Przykład i wynik na tekście <code>100 zł, 20%, 50 zł</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Positive Lookahead</strong><br/><em>(pozytywne w przód)</em></td>
+                <td><code>(?=wzorzec)</code></td>
+                <td>Dopasuj tylko, jeśli <strong>bezpośrednio po</strong> pozycji występuje <code>wzorzec</code>.</td>
+                <td><code>\d+(?=\s*zł)</code> → dopasuje <code>100</code> i <code>50</code> (bez słowa <code>zł</code>!)</td>
+              </tr>
+              <tr>
+                <td><strong>Negative Lookahead</strong><br/><em>(negatywne w przód)</em></td>
+                <td><code>(?!wzorzec)</code></td>
+                <td>Dopasuj tylko, jeśli <strong>po</strong> pozycji <strong>NIE</strong> występuje <code>wzorzec</code>.</td>
+                <td><code>\b\d+\b(?!\s*zł)</code> → dopasuje <code>20</code> (ignoruje kwoty w zł)</td>
+              </tr>
+              <tr>
+                <td><strong>Positive Lookbehind</strong><br/><em>(pozytywne wstecz)</em></td>
+                <td><code>(?&lt;=wzorzec)</code></td>
+                <td>Dopasuj tylko, jeśli <strong>bezpośrednio przed</strong> pozycją występuje <code>wzorzec</code>.</td>
+                <td><code>(?&lt;=ID-)\d+</code> w <code>ID-409, NR-409</code> → dopasuje <code>409</code> (z <code>ID-409</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Negative Lookbehind</strong><br/><em>(negatywne wstecz)</em></td>
+                <td><code>(?&lt;!wzorzec)</code></td>
+                <td>Dopasuj tylko, jeśli <strong>przed</strong> pozycją <strong>NIE</strong> występuje <code>wzorzec</code>.</td>
+                <td><code>(?&lt;!ID-)\b\d+\b</code> w <code>ID-409, NR-409</code> → dopasuje <code>409</code> (z <code>NR-409</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <div class="callout-title">💡 Ważne ograniczenie Lookbehind w Pythonie</div>
+          W standardowym module <code>re</code> wzorzec wewnątrz <em>lookbehind</em> (<code>(?&lt;=...)</code> oraz <code>(?&lt;!...)</code>) musi mieć <strong>stałą długość</strong> (nie można tam użyć <code>+</code> ani <code>*</code>, np. <code>(?&lt;=\d+)</code> zgłosi błąd). Zewnętrzna biblioteka <code>regex</code> w Pythonie znosi to ograniczenie i obsługuje lookbehind o zmiennej długości!
+        </div>
+
+        <div class="widget">
+          <div class="widget-header">
+            <span class="widget-title">🔭 Demonstracja 3: Piaskownica Lookahead i Lookbehind</span>
+          </div>
+          <div class="widget-guide">
+            <strong>Jak korzystać:</strong> Wybierz jeden z 4 typów asercji <em>lookaround</em> poniżej i zwróć uwagę, że podświetlona zostaje <strong>wyłącznie sama szukana wartość</strong> (bez jednostki waluty ani prefiksu), ponieważ asercja sprawdza kontekst bez jego pochłaniania.
+          </div>
+          <div class="chip-bar" id="lookPresets">
+            <button type="button" class="chip active" data-pat="\b\d+(?:,\d&#123;2&#125;)?(?=\s*zł)">Positive Lookahead: kwoty przed "zł"</button>
+            <button type="button" class="chip" data-pat="\b\d+(?:,\d&#123;2&#125;)?\b(?!\s*zł)">Negative Lookahead: liczby NIE przed "zł"</button>
+            <button type="button" class="chip" data-pat="(?&lt;=FV/2026/)\d+">Positive Lookbehind: numer po "FV/2026/"</button>
+            <button type="button" class="chip" data-pat="(?&lt;!nie\s)\bpoprawny\b">Negative Lookbehind: "poprawny" bez "nie "</button>
+          </div>
+          <div class="field-row">
+            <div style="flex:1;">
+              <label class="field-label" for="lookPat">Wyrażenie z asercją Lookaround:</label>
+              <div class="regex-input-group">
+                <span class="slash">/</span>
+                <input type="text" id="lookPat" value="\b\d+(?:,\d&#123;2&#125;)?(?=\s*zł)" />
+                <span class="slash">/gu</span>
+              </div>
+            </div>
+          </div>
+          <label class="field-label" for="lookText">Tekst testowy:</label>
+          <textarea id="lookText" rows="2">Faktura FV/2026/0841 na kwotę 1250,00 zł (rabat 15%, koszt dostawy 20 zł). Status: poprawny, a drugi wpis: nie poprawny.</textarea>
+          <div id="lookErr" class="error-msg"></div>
+          <div class="highlight-box" id="lookOut" style="margin-top:0.65rem;"></div>
+          <div class="status-line" id="lookStats"></div>
+        </div>
+
+        <h3>2. Wydajność i Katastrofalny Nawrót (Catastrophic Backtracking)</h3>
+        <p>Silniki wyrażeń regularnych oparte na niedeterministycznym automacie skończonym (NFA — m.in. Python <code>re</code>, JavaScript, PCRE, Java) potrafią wpaść w pułapkę <strong>wykładniczego czasu działania</strong> $O(2^N)$, znaną jako <strong>katastrofalny nawrót</strong> (<em>catastrophic backtracking</em> lub podatność <em>ReDoS</em>).</p>
+        <p><strong>Kiedy do tego dochodzi?</strong> Gdy zagnieździsz kwantyfikatory, które mogą dopasować ten sam fragment tekstu na wiele sposobów (np. <code>(a+)+b</code> lub <code>(\w+\s*)+$</code>), a na końcu tekstu pojawi się znak, który <strong>uniemożliwia dopasowanie</strong> (np. napis <code>"aaaaaaaaaaaaaaaaaaaa!"</code> bez litery <code>b</code> na końcu). Silnik sprawdza wtedy wszystkie $2^{N-1}$ podziałów ciągu liter <code>a</code> na grupy, zanim podda się i zwróci <code>None</code>!</p>
+
+        <div class="callout danger">
+          <div class="callout-title">🛡️ Jak chronić swój kod przed katastrofalnym nawrotem?</div>
+          <ol style="margin:0.35rem 0 0;">
+            <li><strong>Unikaj zagnieżdżonych kwantyfikatorów</strong> typu <code>(a+)+</code> — uprość wzorzec do <code>a+</code>.</li>
+            <li><strong>Używaj kwantyfikatorów zaborczych lub grup atomowych (Python 3.11+):</strong> zapis <code>a++b</code> lub <code>(?&gt;a+)+b</code> zakazuje silnikowi cofania się wewnątrz dopasowanej grupy — porażka następuje natychmiast w czasie liniowym $O(N)$!</li>
+            <li><strong>Stosuj wykluczające się klasy znaków:</strong> zamiast <code>(.*a)+b</code> napisz <code>([^a]*a)+b</code>.</li>
+          </ol>
+        </div>
+
+        <div class="widget">
+          <div class="widget-header">
+            <span class="widget-title">⚡ Demonstracja 4: Symulator Katastrofalnego Nawrotu ($O(2^N)$ vs $O(N)$)</span>
+          </div>
+          <div class="widget-guide">
+            <strong>Jak korzystać:</strong> Przesuwaj suwak długości ciągu znaków <code>N</code> dla tekstu wejściowego <code>"a" * N + "!"</code> (brak wymaganego <code>b</code> na końcu). Porównaj liczbę kroków silnika dla niebezpiecznego wzorca <code>(a+)+b</code> oraz bezpiecznego wzorca atomowego <code>(?&gt;a+)+b</code> (lub <code>a+b</code>).
+          </div>
+          <div class="field-row">
+            <div style="flex:1; min-width:240px;">
+              <label class="field-label" for="btSlider">Długość ciągu liter 'a' przed znakiem '!' (<code>N = <span id="btNVal">12</span></code>):</label>
+              <input type="range" id="btSlider" min="4" max="24" value="12" />
+            </div>
+          </div>
+          <div class="highlight-box" id="btInputPreview" style="margin-bottom:0.75rem;"></div>
+          <div class="metric-grid">
+            <div class="metric-card bad">
+              <div style="font-size:0.84rem; color:var(--text-muted);">Wzorzec podatny: <code>(a+)+b</code></div>
+              <div class="metric-val" style="color:var(--danger);" id="btBadSteps">4 096 kroków</div>
+              <div style="font-size:0.83rem;" id="btBadNote">Złożoność wykładnicza O(2ⁿ)</div>
+            </div>
+            <div class="metric-card good">
+              <div style="font-size:0.84rem; color:var(--text-muted);">Wzorzec atomowy: <code>(?&gt;a+)+b</code> / <code>a+b</code></div>
+              <div class="metric-val" style="color:var(--success);" id="btGoodSteps">14 kroków</div>
+              <div style="font-size:0.83rem;" id="btGoodNote">Złożoność liniowa O(n) — brak nawrotów</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROZDZIAŁ 7: PYTHON -->
+      <section class="chapter" id="python">
+        <span class="chapter-tag">Rozdział 7 • Praktyka w języku Python</span>
+        <h2>Wyrażenia regularne w Pythonie (<code>re</code> i <code>regex</code>)</h2>
+        <p>W Pythonie podstawową obsługę wyrażeń regularnych zapewnia wbudowany moduł <code>import re</code>.</p>
+
+        <h3>Złota zasada nr 1: Zawsze używaj surowych napisów (<code>r"..."</code>)!</h3>
+        <p>W zwykłym łańcuchu znaków Pythona ukośnik wsteczny <code>\</code> służy do zapisu znaków specjalnych (np. <code>\n</code> to nowa linia, <code>\t</code> to tabulator). Gdybyś napisał zwykły napis <code>"\bkot\b"</code>, Python zamieniłby <code>\b</code> na znak ASCII <em>Backspace</em> (<code>\x08</code>), zanim wzorzec trafiłby do silnika regex! Poprzedzenie napisu literą <code>r</code> (np. <code>r"\bkot\b"</code>) wyłącza interpretację ukośników przez Pythona i przekazuje wzorzec w nietkniętej postaci do modułu <code>re</code>.</p>
+
+        <h3>Najważniejsze funkcje modułu <code>re</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Funkcja</th>
+                <th>Działanie</th>
+                <th>Co zwraca?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>re.search(pat, txt)</code></td>
+                <td>Szuka <strong>pierwszego</strong> dopasowania w dowolnym miejscu tekstu</td>
+                <td>Obiekt <code>re.Match</code> lub <code>None</code></td>
+              </tr>
+              <tr>
+                <td><code>re.match(pat, txt)</code></td>
+                <td>Sprawdza dopasowanie <strong>wyłącznie na samym początku</strong> tekstu</td>
+                <td>Obiekt <code>re.Match</code> lub <code>None</code></td>
+              </tr>
+              <tr>
+                <td><code>re.fullmatch(pat, txt)</code></td>
+                <td>Sprawdza, czy <strong>cały tekst</strong> od początku do końca pasuje do wzorca (idealne do walidacji!)</td>
+                <td>Obiekt <code>re.Match</code> lub <code>None</code></td>
+              </tr>
+              <tr>
+                <td><code>re.findall(pat, txt)</code></td>
+                <td>Znajduje <strong>wszystkie</strong> nienachodzące dopasowania w całym tekście</td>
+                <td>Listę napisów (lub listę krotek, jeśli wzorzec ma grupy <code>(...)</code>)</td>
+              </tr>
+              <tr>
+                <td><code>re.finditer(pat, txt)</code></td>
+                <td>Zwraca iterator po wszystkich obiektach <code>re.Match</code> (oszczędza pamięć przy dużych plikach)</td>
+                <td>Iterator obiektów <code>re.Match</code> (każdy ma <code>.group()</code>, <code>.span()</code>)</td>
+              </tr>
+              <tr>
+                <td><code>re.sub(pat, repl, txt)</code></td>
+                <td>Zamienia wszystkie dopasowania wzorca na napis <code>repl</code> (lub wynik funkcji)</td>
+                <td>Nowy łańcuch <code>str</code></td>
+              </tr>
+              <tr>
+                <td><code>re.split(pat, txt)</code></td>
+                <td>Dzieli tekst w miejscach pasujących do wzorca</td>
+                <td>Listę fragmentów <code>list[str]</code></td>
+              </tr>
+              <tr>
+                <td><code>re.compile(pat, flags)</code></td>
+                <td>Kompiluje wzorzec raz, aby wielokrotnie używać go w pętli (czytelniej i nieco szybciej)</td>
+                <td>Obiekt <code>re.Pattern</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <pre><code>import re
+
+tekst = "Zamówienie #1045 złożono dnia 2026-12-16 przez użytkownika jan.kowalski@uczelnia.pl"
+
+# 1. Wyszukiwanie pierwszego trafienia z grupami nazwanymi
+wzorzec = re.compile(r"#(?P&lt;nr&gt;\d+).*?(?P&lt;data&gt;\d&#123;4&#125;-\d&#123;2&#125;-\d&#123;2&#125;)")
+m = wzorzec.search(tekst)
+if m:
+    print("Numer:", m.group("nr"))       # '1045'
+    print("Data:", m.group("data"))      # '2026-12-16'
+    print("Pozycja:", m.span("data"))    # (31, 41)
+
+# 2. Anonimizacja adresu e-mail (re.sub z odwołaniem wstecznym \2)
+ukryty = re.sub(r"([\w.+-]+)@([\w.-]+)", r"[UKRYTO]@\2", tekst)
+print(ukryty)
+# Zamówienie #1045 złożono dnia 2026-12-16 przez użytkownika [UKRYTO]@uczelnia.pl</code></pre>
+
+        <div class="widget">
+          <div class="widget-header">
+            <span class="widget-title">🐍 Interaktywny Generator Kodu i Symulator <code>re</code> w Pythonie</span>
+          </div>
+          <div class="widget-guide">
+            <strong>Jak korzystać:</strong> Wpisz wzorzec, tekst wejściowy, wybierz metodę modułu <code>re</code> oraz flagi, a generator utworzy gotowy kod Pythona oraz pokaże dokładnie, co zwróci interpreter Pythona!
+          </div>
+          <div class="field-row">
+            <div style="flex:2; min-width:220px;">
+              <label class="field-label" for="pyPat">Wzorzec (<code>pattern</code>):</label>
+              <input type="text" id="pyPat" value="(\w+)@(\w+\.\w+)" />
+            </div>
+            <div style="flex:1; min-width:170px;">
+              <label class="field-label" for="pyFunc">Funkcja modułu <code>re</code>:</label>
+              <select id="pyFunc">
+                <option value="findall">re.findall()</option>
+                <option value="search">re.search()</option>
+                <option value="match">re.match()</option>
+                <option value="fullmatch">re.fullmatch()</option>
+                <option value="sub">re.sub()</option>
+                <option value="split">re.split()</option>
+              </select>
+            </div>
+            <div style="flex:1; min-width:150px;" id="pyReplWrap" hidden>
+              <label class="field-label" for="pyRepl">Zamień na (<code>repl</code>):</label>
+              <input type="text" id="pyRepl" value="[EMAIL:\2]" />
+            </div>
+          </div>
+
+          <div class="field-row" style="gap:1.1rem; font-size:0.88rem;">
+            <label><input type="checkbox" id="flagI" /> <code>re.IGNORECASE</code> (ignoruj wielkość liter)</label>
+            <label><input type="checkbox" id="flagM" /> <code>re.MULTILINE</code> (<code>^</code> i <code>$</code> dla każdej linii)</label>
+            <label><input type="checkbox" id="flagS" /> <code>re.DOTALL</code> (kropka <code>.</code> dopasowuje też <code>\n</code>)</label>
+          </div>
+
+          <label class="field-label" for="pyText">Tekst wejściowy (<code>text</code>):</label>
+          <textarea id="pyText" rows="2">Kontakt: anna@example.com oraz biuro@python.org</textarea>
+
+          <label class="field-label" style="margin-top:0.75rem;">Wygenerowany kod Pythona:</label>
+          <pre id="pyCodeOut" style="margin-top:0.3rem;"></pre>
+
+          <label class="field-label">Symulowany wynik w konsoli Pythona:</label>
+          <div class="highlight-box" id="pyResultOut" style="background:var(--code-bg); color:#4ade80;"></div>
+        </div>
+      </section>
+
+      <div class="next-banner">
+        <div>
+          <strong style="font-size:1.1rem;">Gotowy na praktykę? Przejdź do Części 2!</strong>
+          <p style="margin:0.3rem 0 0; color:var(--text-muted); font-size:0.94rem;">W drugim pliku czekają 8 zadań laboratoryjnych z walidatorem, integracja z <code>regex101.com</code>, warsztat <code>re.sub()</code> oraz quiz końcowy.</p>
+        </div>
+        <a class="btn" href="02_regex_laboratorium_cwiczenia.html">Otwórz Część 2: Laboratorium i Quiz →</a>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    Interaktywny materiał dydaktyczny • Część 1 z 2: Teoria i Symulatory • Wyrażenia regularne i Python
+  </footer>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightMatches(text, regex) {
+      let out = "";
+      let lastIdx = 0;
+      let count = 0;
+      const flags = regex.flags.includes("g") ? regex.flags : regex.flags + "g";
+      const re = new RegExp(regex.source, flags);
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        if (m[0].length === 0) {
+          re.lastIndex++;
+          continue;
+        }
+        out += escapeHtml(text.slice(lastIdx, m.index));
+        const cls = count % 2 === 0 ? "m0" : "m1";
+        out += `<mark class="${cls}" title="Dopasowanie #${count + 1} [${m.index}:${m.index + m[0].length}]">${escapeHtml(m[0])}</mark>`;
+        lastIdx = m.index + m[0].length;
+        count++;
+      }
+      out += escapeHtml(text.slice(lastIdx));
+      return { html: out, count };
+    }
+
+    // Theme & Progress
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const root = document.documentElement;
+      root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    window.addEventListener("scroll", () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+      document.getElementById("progressBar").style.width = pct + "%";
+
+      const sections = document.querySelectorAll("section.chapter");
+      const links = document.querySelectorAll("#tocList a");
+      let currentId = "";
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 140) currentId = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle("active", a.getAttribute("href") === "#" + currentId);
+      });
+    });
+
+    // Widget 1: Intro Sandbox
+    const introPat = document.getElementById("introPat");
+    const introText = document.getElementById("introText");
+    const introOut = document.getElementById("introOut");
+    const introErr = document.getElementById("introErr");
+    const introStats = document.getElementById("introStats");
+
+    function updateIntro() {
+      introErr.textContent = "";
+      try {
+        const re = new RegExp(introPat.value, "gu");
+        const res = highlightMatches(introText.value, re);
+        introOut.innerHTML = res.html || "<em>(brak tekstu)</em>";
+        introStats.innerHTML = `<span>Liczba dopasowań: <strong>${res.count}</strong></span><span>Silnik: Unicode (flaga <code>u</code>)</span>`;
+      } catch (e) {
+        introErr.textContent = "Błąd składni wyrażenia: " + e.message;
+        introOut.textContent = introText.value;
+        introStats.textContent = "";
+      }
+    }
+    introPat.addEventListener("input", updateIntro);
+    introText.addEventListener("input", updateIntro);
+    document.querySelectorAll("#introPresets .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#introPresets .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        introPat.value = chip.dataset.pat;
+        updateIntro();
+      });
+    });
+    updateIntro();
+
+    // Widget 2: Regex Decoder
+    const decoderInput = document.getElementById("decoderInput");
+    const decoderOut = document.getElementById("decoderOut");
+
+    const tokenDict = [
+      { re: /^\^/, desc: "Kotwica początku: dopasowuje początek tekstu (lub wiersza)." },
+      { re: /^\$/, desc: "Kotwica końca: dopasowuje koniec tekstu (lub wiersza)." },
+      { re: /^\\b/, desc: "Granica słowa: pozycja między znakiem słowa a znakiem spoza słowa." },
+      { re: /^\\B/, desc: "Zaprzeczenie granicy słowa: pozycja wewnątrz słowa." },
+      { re: /^\\d/, desc: "Skrót klasy cyfr: dowolna cyfra (0–9)." },
+      { re: /^\\D/, desc: "Dowolny znak niebędący cyfrą." },
+      { re: /^\\w/, desc: "Znak słowa: litera, cyfra lub podkreślnik (_)." },
+      { re: /^\\W/, desc: "Znak niebędący znakiem słowa (np. spacja, interpunkcja)." },
+      { re: /^\\s/, desc: "Biały znak: spacja, tabulator lub znak nowej linii." },
+      { re: /^\\S/, desc: "Dowolny znak niebędący białym znakiem." },
+      { re: /^\\\./, desc: "Dosłowna kropka (wyłączona rola metaznaku)." },
+      { re: /^\\(\d+)/, desc: m => `Odwołanie wsteczne: dopasowuje dokładnie ten sam tekst co grupa nr ${m[1]}.` },
+      { re: /^\\(.)/, desc: m => `Znak ucieczki: dosłowny znak '${m[1]}'.` },
+      { re: /^\(\?<=([^)]+)\)/, desc: m => `Positive Lookbehind: sprawdza, czy PRZED pozycją występuje "${m[1]}" (nie włącza do wyniku).` },
+      { re: /^\(\?<!([^)]+)\)/, desc: m => `Negative Lookbehind: sprawdza, czy PRZED pozycją NIE występuje "${m[1]}".` },
+      { re: /^\(\?=([^)]+)\)/, desc: m => `Positive Lookahead: sprawdza, czy PO pozycji występuje "${m[1]}" (nie włącza do wyniku).` },
+      { re: /^\(\?!([^)]+)\)/, desc: m => `Negative Lookahead: sprawdza, czy PO pozycji NIE występuje "${m[1]}".` },
+      { re: /^\(\?>/, desc: "Początek grupy atomowej: po dopasowaniu wyłącza nawroty (backtracking) wewnątrz grupy." },
+      { re: /^\(\?P<([^>]+)>/, desc: m => `Początek nazwanej grupy przechwytującej o nazwie "${m[1]}".` },
+      { re: /^\(\?:/, desc: "Początek grupy nieprzechwytującej (grupuje bez zapisywania wyniku)." },
+      { re: /^\(/, desc: "Początek grupy przechwytującej (zapisuje dopasowany fragment)." },
+      { re: /^\)/, desc: "Koniec grupy." },
+      { re: /^\[\^([^\]]+)\]/, desc: m => `Zanegowana klasa znaków: dowolny znak OPRÓCZ: ${m[1]}.` },
+      { re: /^\[([^\]]+)\]/, desc: m => `Klasa znaków: dokładnie jeden znak ze zbioru: ${m[1]}.` },
+      { re: /^\{\s*(\d+)\s*,\s*(\d+)\s*\}\?/, desc: m => `Kwantyfikator leniwy: od ${m[1]} do ${m[2]} powtórzeń (jak najmniej).` },
+      { re: /^\{\s*(\d+)\s*,\s*(\d+)\s*\}/, desc: m => `Kwantyfikator zachłanny: od ${m[1]} do ${m[2]} powtórzeń.` },
+      { re: /^\{\s*(\d+)\s*,\s*\}/, desc: m => `Kwantyfikator: co najmniej ${m[1]} powtórzeń.` },
+      { re: /^\{\s*(\d+)\s*\}/, desc: m => `Dokładnie ${m[1]} powtórzeń poprzedniego elementu.` },
+      { re: /^\*\+/, desc: "Kwantyfikator zaborczy (possessive): 0 lub więcej powtórzeń bez oddawania znaków." },
+      { re: /^\+\+/, desc: "Kwantyfikator zaborczy (possessive): 1 lub więcej powtórzeń bez oddawania znaków." },
+      { re: /^\*\?/, desc: "Kwantyfikator leniwy: 0 lub więcej powtórzeń (bierze jak najmniej)." },
+      { re: /^\+\?/, desc: "Kwantyfikator leniwy: 1 lub więcej powtórzeń (bierze jak najmniej)." },
+      { re: /^\?\?/, desc: "Kwantyfikator leniwy: 0 lub 1 powtórzenie (preferuje 0)." },
+      { re: /^\*/, desc: "Kwantyfikator zachłanny: 0 lub więcej powtórzeń (bierze jak najwięcej)." },
+      { re: /^\+/, desc: "Kwantyfikator zachłanny: 1 lub więcej powtórzeń (bierze jak najwięcej)." },
+      { re: /^\?/, desc: "Kwantyfikator opcjonalności: 0 lub 1 powtórzenie poprzedniego elementu." },
+      { re: /^\./, desc: "Dowolny pojedynczy znak (z wyjątkiem znaku nowej linii)." },
+      { re: /^\|/, desc: "Operator alternatywy (LUB): dopasowuje wyrażenie po lewej albo po prawej." }
+    ];
+
+    function decodeRegex(pat) {
+      if (!pat) {
+        decoderOut.innerHTML = "<div class='token-item'><span class='token-code'>∅</span><span>Wpisz wzorzec powyżej, aby zobaczyć jego rozkład.</span></div>";
+        return;
+      }
+      let pos = 0;
+      const items = [];
+      while (pos < pat.length) {
+        const sub = pat.slice(pos);
+        let matched = false;
+        for (const rule of tokenDict) {
+          const m = sub.match(rule.re);
+          if (m) {
+            const desc = typeof rule.desc === "function" ? rule.desc(m) : rule.desc;
+            items.push({ tok: m[0], desc });
+            pos += m[0].length;
+            matched = true;
+            break;
+          }
+        }
+        if (!matched) {
+          items.push({ tok: pat[pos], desc: `Znak dosłowny (literał): dopasowuje znak '${pat[pos]}'.` });
+          pos += 1;
+        }
+      }
+      decoderOut.innerHTML = items.map(it =>
+        `<div class="token-item"><span class="token-code">${escapeHtml(it.tok)}</span><span>${escapeHtml(it.desc)}</span></div>`
+      ).join("");
+    }
+    decoderInput.addEventListener("input", () => decodeRegex(decoderInput.value));
+    document.querySelectorAll("#decoderPresets .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#decoderPresets .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        decoderInput.value = chip.dataset.pat;
+        decodeRegex(decoderInput.value);
+      });
+    });
+    decodeRegex(decoderInput.value);
+
+    // Widget 3: Greedy Simulator
+    const sampleHtml = "<b>Ala</b> i <b>Ola</b>";
+    const scenarios = {
+      greedy: [
+        { cursor: 0, consumed: [], back: [], matched: [], text: "Start: Silnik zaczyna od indeksu 0. Wzorzec <code>&lt;.*&gt;</code> szuka najpierw znaku <code>&lt;</code>." },
+        { cursor: 0, consumed: [0], back: [], matched: [], text: "Krok 1: Znak na pozycji 0 to <code>&lt;</code> — pasuje do początku wzorca!" },
+        { cursor: 20, consumed: Array.from({length: 20}, (_, i) => i), back: [], matched: [], text: "Krok 2 (ZACHŁANNOŚĆ!): Kwantyfikator <code>.*</code> jest zachłanny, więc natychmiast pożera WSZYSTKIE pozostałe znaki aż do końca napisu (indeks 20)!" },
+        { cursor: 20, consumed: Array.from({length: 20}, (_, i) => i), back: [], matched: [], text: "Krok 3: Silnik jest na końcu napisu i próbuje dopasować <code>&gt;</code> z wzorca — ale nie ma już znaków. Rozpoczyna się nawrót (backtracking)!" },
+        { cursor: 19, consumed: Array.from({length: 19}, (_, i) => i), back: [19], matched: [], text: "Krok 4 (Nawrót o 1 znak): Oddaje ostatni znak <code>&gt;</code> (indeks 19). Teraz sprawdza, czy ten znak pasuje do końcowego <code>&gt;</code> we wzorcu. TAK!" },
+        { cursor: 20, consumed: [], back: [], matched: Array.from({length: 20}, (_, i) => i), text: "WYNIK ZACHŁANNY: Dopasowano CAŁY napis <code>&lt;b&gt;Ala&lt;/b&gt; i &lt;b&gt;Ola&lt;/b&gt;</code> jako jedno wielkie dopasowanie." }
+      ],
+      lazy: [
+        { cursor: 0, consumed: [], back: [], matched: [], text: "Start: Wzorzec <code>&lt;.*?&gt;</code>. Silnik ustawia kursor na indeksie 0." },
+        { cursor: 0, consumed: [0], back: [], matched: [], text: "Krok 1: Dopasowano otwierający znak <code>&lt;</code> na pozycji 0." },
+        { cursor: 1, consumed: [0], back: [], matched: [], text: "Krok 2 (LENIWOŚĆ!): Leniwy <code>.*?</code> próbuje dopasować ZERO znaków. Sprawdza znak na pozycji 1 (<code>b</code>) — to nie <code>&gt;</code>, więc połyka <code>b</code>." },
+        { cursor: 2, consumed: [0, 1], back: [], matched: [], text: "Krok 3: Połknięto <code>b</code>. Leniwy <code>.*?</code> znów próbuje się zatrzymać i sprawdza znak na pozycji 2: to jest <code>&gt;</code>! Sukces!" },
+        { cursor: 2, consumed: [], back: [], matched: [0, 1, 2], text: "Krok 4: Pierwsze dopasowanie gotowe: <code>&lt;b&gt;</code> (indeksy 0–2). Silnik kontynuuje skanowanie reszty tekstu..." },
+        { cursor: 19, consumed: [], back: [], matched: [0,1,2, 6,7,8,9, 13,14,15, 16,17,18,19], text: "WYNIK LENIWY: Znaleziono 4 oddzielne tagi HTML: <code>&lt;b&gt;</code>, <code>&lt;/b&gt;</code>, <code>&lt;b&gt;</code>, <code>&lt;/b&gt;</code>!" }
+      ],
+      negated: [
+        { cursor: 0, consumed: [], back: [], matched: [], text: "Start: Wzorzec <code>&lt;[^&gt;]*&gt;</code>. Zamiast kropki używamy zanegowanej klasy <code>[^&gt;]</code> (wszystko oprócz <code>&gt;</code>)." },
+        { cursor: 0, consumed: [0], back: [], matched: [], text: "Krok 1: Dopasowano otwierające <code>&lt;</code> na pozycji 0." },
+        { cursor: 2, consumed: [0, 1], back: [], matched: [], text: "Krok 2 (BRAK NAWROTÓW!): <code>[^&gt;]*</code> zachłannie pochłania <code>b</code>, ale automatycznie zatrzymuje się przed <code>&gt;</code>. Zero nawrotów!" },
+        { cursor: 2, consumed: [], back: [], matched: [0, 1, 2], text: "Krok 3: Zamykające <code>&gt;</code> pasuje natychmiast. Pierwszy tag <code>&lt;b&gt;</code> dopasowany w 3 krokach bez żadnego cofania!" },
+        { cursor: 19, consumed: [], back: [], matched: [0,1,2, 6,7,8,9, 13,14,15, 16,17,18,19], text: "WYNIK OPTYMALNY: Dopasowano wszystkie 4 tagi HTML najszybciej, jak to możliwe dla silnika NFA." }
+      ]
+    };
+
+    let currentMode = "greedy";
+    let stepIdx = 0;
+    let playTimer = null;
+
+    function renderGreedy() {
+      const steps = scenarios[currentMode];
+      const st = steps[stepIdx];
+      const strip = document.getElementById("greedyStrip");
+      strip.innerHTML = sampleHtml.split("").map((ch, idx) => {
+        const classes = ["char-cell"];
+        if (st.consumed.includes(idx)) classes.push("consumed");
+        if (st.back.includes(idx)) classes.push("backtracked");
+        if (st.matched.includes(idx)) classes.push("matched");
+        if (st.cursor === idx) classes.push("cursor");
+        const disp = ch === " " ? "␣" : escapeHtml(ch);
+        return `<div class="${classes.join(" ")}"><span>${disp}</span><small>${idx}</small></div>`;
+      }).join("");
+      document.getElementById("greedyNarration").innerHTML = st.text;
+      document.getElementById("greedyStepCounter").textContent = `Krok ${stepIdx + 1} z ${steps.length}`;
+    }
+
+    document.querySelectorAll("#greedyModeBar .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        clearInterval(playTimer);
+        document.querySelectorAll("#greedyModeBar .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentMode = chip.dataset.mode;
+        stepIdx = 0;
+        renderGreedy();
+      });
+    });
+    document.getElementById("greedyNext").addEventListener("click", () => {
+      clearInterval(playTimer);
+      if (stepIdx < scenarios[currentMode].length - 1) stepIdx++;
+      renderGreedy();
+    });
+    document.getElementById("greedyPrev").addEventListener("click", () => {
+      clearInterval(playTimer);
+      if (stepIdx > 0) stepIdx--;
+      renderGreedy();
+    });
+    document.getElementById("greedyReset").addEventListener("click", () => {
+      clearInterval(playTimer);
+      stepIdx = 0;
+      renderGreedy();
+    });
+    document.getElementById("greedyPlay").addEventListener("click", () => {
+      clearInterval(playTimer);
+      stepIdx = 0;
+      renderGreedy();
+      playTimer = setInterval(() => {
+        if (stepIdx < scenarios[currentMode].length - 1) {
+          stepIdx++;
+          renderGreedy();
+        } else {
+          clearInterval(playTimer);
+        }
+      }, 1300);
+    });
+    renderGreedy();
+
+    // Widget 4: POSIX Tester
+    const posixPat = document.getElementById("posixPat");
+    const posixMode = document.getElementById("posixMode");
+    const posixText = document.getElementById("posixText");
+    const posixOut = document.getElementById("posixOut");
+    const posixErr = document.getElementById("posixErr");
+    const posixInfo = document.getElementById("posixInfo");
+
+    function translatePosix(pat, unicode) {
+      const mapU = {
+        alnum: "\\p{L}\\p{N}", alpha: "\\p{L}", ascii: "\\x00-\\x7F", blank: " \\t",
+        cntrl: "\\p{Cc}", digit: "\\p{Nd}", graph: "^\\p{Z}\\p{C}", lower: "\\p{Ll}",
+        print: "\\P{C}", punct: "\\p{P}\\p{S}", space: "\\s", upper: "\\p{Lu}",
+        word: "\\p{L}\\p{N}_", xdigit: "0-9A-Fa-f"
+      };
+      const mapA = {
+        alnum: "a-zA-Z0-9", alpha: "a-zA-Z", ascii: "\\x00-\\x7F", blank: " \\t",
+        cntrl: "\\x00-\\x1F\\x7F", digit: "0-9", graph: "\\x21-\\x7E", lower: "a-z",
+        print: "\\x20-\\x7E", punct: "!\"#$%&'()*+,\\-./:;<=>?@\\[\\\\\\]^_`{|}~",
+        space: " \\t\\r\\n\\v\\f", upper: "A-Z", word: "a-zA-Z0-9_", xdigit: "0-9A-Fa-f"
+      };
+      const dict = unicode ? mapU : mapA;
+      return pat.replace(/\[:([a-z]+):\]/g, (full, name) => {
+        if (!dict[name]) throw new Error(`Nieznana klasa POSIX: [:${name}:]`);
+        return dict[name];
+      });
+    }
+
+    function updatePosix() {
+      posixErr.textContent = "";
+      try {
+        const isUni = posixMode.value === "unicode";
+        const translated = translatePosix(posixPat.value, isUni);
+        const re = new RegExp(translated, isUni ? "gu" : "g");
+        const res = highlightMatches(posixText.value, re);
+        posixOut.innerHTML = res.html;
+        posixInfo.innerHTML = `<span>Dopasowań: <strong>${res.count}</strong></span><span>Przetłumaczony wzorzec: <code>${escapeHtml(translated)}</code></span>`;
+      } catch (e) {
+        posixErr.textContent = "Błąd: " + e.message;
+        posixOut.textContent = posixText.value;
+        posixInfo.textContent = "";
+      }
+    }
+    posixPat.addEventListener("input", updatePosix);
+    posixMode.addEventListener("change", updatePosix);
+    posixText.addEventListener("input", updatePosix);
+    document.querySelectorAll("#posixPresets .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#posixPresets .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        posixPat.value = chip.dataset.pat;
+        updatePosix();
+      });
+    });
+    updatePosix();
+
+    // Widget 5: Unicode Explorer
+    let activeUniPat = "\\p{L}+";
+    const uniText = document.getElementById("uniText");
+    const uniOut = document.getElementById("uniOut");
+    const uniStats = document.getElementById("uniStats");
+
+    function updateUnicode() {
+      try {
+        const re = new RegExp(activeUniPat, "gu");
+        const res = highlightMatches(uniText.value, re);
+        uniOut.innerHTML = res.html;
+        uniStats.innerHTML = `<span>Dopasowań: <strong>${res.count}</strong></span><span>Kod w Pythonie (<code>pip install regex</code>): <code>regex.findall(r"${escapeHtml(activeUniPat)}", tekst)</code></span>`;
+      } catch (e) {
+        uniOut.textContent = "Błąd: " + e.message;
+      }
+    }
+    uniText.addEventListener("input", updateUnicode);
+    document.querySelectorAll("#uniPresets .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#uniPresets .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeUniPat = chip.dataset.pat;
+        updateUnicode();
+      });
+    });
+    updateUnicode();
+
+    // Widget 6A: Lookaround Sandbox
+    const lookPat = document.getElementById("lookPat");
+    const lookText = document.getElementById("lookText");
+    const lookOut = document.getElementById("lookOut");
+    const lookErr = document.getElementById("lookErr");
+    const lookStats = document.getElementById("lookStats");
+
+    function updateLookaround() {
+      lookErr.textContent = "";
+      try {
+        const re = new RegExp(lookPat.value, "gu");
+        const res = highlightMatches(lookText.value, re);
+        lookOut.innerHTML = res.html;
+        lookStats.innerHTML = `<span>Liczba wyodrębnionych wartości: <strong>${res.count}</strong></span><span>Kontekst w asercji nie został włączony do dopasowania.</span>`;
+      } catch (e) {
+        lookErr.textContent = "Błąd składni: " + e.message;
+        lookOut.textContent = lookText.value;
+        lookStats.textContent = "";
+      }
+    }
+    lookPat.addEventListener("input", updateLookaround);
+    lookText.addEventListener("input", updateLookaround);
+    document.querySelectorAll("#lookPresets .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#lookPresets .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        lookPat.value = chip.dataset.pat;
+        updateLookaround();
+      });
+    });
+    updateLookaround();
+
+    // Widget 6B: Catastrophic Backtracking Simulator
+    const btSlider = document.getElementById("btSlider");
+    function updateBacktracking() {
+      const n = Number(btSlider.value);
+      document.getElementById("btNVal").textContent = n;
+      document.getElementById("btInputPreview").innerHTML = `Tekst testowy (długość ${n + 1}): <code>"${"a".repeat(n)}<span style="color:var(--danger);font-weight:700;">!</span>"</code>`;
+      const badSteps = Math.pow(2, n);
+      const goodSteps = n + 2;
+      document.getElementById("btBadSteps").textContent = badSteps.toLocaleString("pl-PL") + " kroków";
+      document.getElementById("btGoodSteps").textContent = goodSteps.toLocaleString("pl-PL") + " kroków";
+      const ratio = Math.round(badSteps / goodSteps).toLocaleString("pl-PL");
+      document.getElementById("btBadNote").textContent = `Aż ${ratio}× więcej pracy silnika niż wersja atomowa!`;
+    }
+    btSlider.addEventListener("input", updateBacktracking);
+    updateBacktracking();
+
+    // Widget 7: Python Generator
+    const pyPat = document.getElementById("pyPat");
+    const pyFunc = document.getElementById("pyFunc");
+    const pyRepl = document.getElementById("pyRepl");
+    const pyReplWrap = document.getElementById("pyReplWrap");
+    const pyText = document.getElementById("pyText");
+    const pyCodeOut = document.getElementById("pyCodeOut");
+    const pyResultOut = document.getElementById("pyResultOut");
+    const flagI = document.getElementById("flagI");
+    const flagM = document.getElementById("flagM");
+    const flagS = document.getElementById("flagS");
+
+    function updatePythonSim() {
+      const fn = pyFunc.value;
+      pyReplWrap.hidden = fn !== "sub";
+      const flagsList = [];
+      let jsFlags = "u";
+      if (flagI.checked) { flagsList.push("re.IGNORECASE"); jsFlags += "i"; }
+      if (flagM.checked) { flagsList.push("re.MULTILINE"); jsFlags += "m"; }
+      if (flagS.checked) { flagsList.push("re.DOTALL"); jsFlags += "s"; }
+      const flagArg = flagsList.length ? `, flags=${flagsList.join(" | ")}` : "";
+      const escapedText = JSON.stringify(pyText.value);
+
+      let code = `import re\n\ntekst = ${escapedText}\nwzorzec = r"${pyPat.value}"\n`;
+      if (fn === "sub") {
+        code += `wynik = re.sub(wzorzec, r"${pyRepl.value}", tekst${flagArg})\nprint(wynik)`;
+      } else {
+        code += `wynik = re.${fn}(wzorzec, tekst${flagArg})\nprint(wynik)`;
+      }
+      pyCodeOut.textContent = code;
+
+      try {
+        const txt = pyText.value;
+        if (fn === "findall") {
+          const re = new RegExp(pyPat.value, jsFlags + "g");
+          const all = [...txt.matchAll(re)];
+          const pyList = all.map(m => {
+            if (m.length === 1) return `'${m[0]}'`;
+            if (m.length === 2) return `'${m[1]}'`;
+            return `(${m.slice(1).map(g => `'${g ?? ""}'`).join(", ")})`;
+          });
+          pyResultOut.textContent = `[${pyList.join(", ")}]`;
+        } else if (fn === "search") {
+          const re = new RegExp(pyPat.value, jsFlags);
+          const m = txt.match(re);
+          pyResultOut.textContent = m
+            ? `<re.Match object; span=(${m.index}, ${m.index + m[0].length}), match='${m[0]}'>`
+            : "None";
+        } else if (fn === "match") {
+          const re = new RegExp("^(?:" + pyPat.value + ")", jsFlags);
+          const m = txt.match(re);
+          pyResultOut.textContent = m
+            ? `<re.Match object; span=(0, ${m[0].length}), match='${m[0]}'>`
+            : "None";
+        } else if (fn === "fullmatch") {
+          const re = new RegExp("^(?:" + pyPat.value + ")$", jsFlags);
+          const m = txt.match(re);
+          pyResultOut.textContent = m
+            ? `<re.Match object; span=(0, ${m[0].length}), match='${m[0]}'>`
+            : "None";
+        } else if (fn === "sub") {
+          const re = new RegExp(pyPat.value, jsFlags + "g");
+          const jsRepl = pyRepl.value.replace(/\\(\d+)/g, "$$$1");
+          pyResultOut.textContent = txt.replace(re, jsRepl);
+        } else if (fn === "split") {
+          const re = new RegExp(pyPat.value, jsFlags);
+          const parts = txt.split(re);
+          pyResultOut.textContent = `[${parts.map(p => `'${p}'`).join(", ")}]`;
+        }
+      } catch (e) {
+        pyResultOut.textContent = "re.error: " + e.message;
+      }
+    }
+
+    [pyPat, pyFunc, pyRepl, pyText, flagI, flagM, flagS].forEach(el => {
+      el.addEventListener("input", updatePythonSim);
+      el.addEventListener("change", updatePythonSim);
+    });
+    updatePythonSim();
+  </script>
+</body>
+</html>

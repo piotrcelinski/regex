@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Część 2: Laboratorium Ćwiczeń i Quiz — Wyrażenia Regularne (Regex) i Python</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0d9488;
+      --accent-soft: #f0fdfa;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --code-bg: #1e293b;
+      --code-text: #f8fafc;
+      --match-0: rgba(37, 99, 235, 0.22);
+      --match-0-border: #2563eb;
+      --match-1: rgba(13, 148, 136, 0.24);
+      --match-1-border: #0d9488;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", Consolas, "Courier New", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --border-light: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --code-bg: #090d16;
+      --code-text: #e2e8f0;
+      --match-0: rgba(96, 165, 250, 0.28);
+      --match-0-border: #60a5fa;
+      --match-1: rgba(45, 212, 191, 0.28);
+      --match-1-border: #2dd4bf;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.68;
+      font-size: 16px;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      z-index: 1000;
+      transition: width 0.1s ease-out;
+    }
+
+    nav.module-nav {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 0.6rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.88rem;
+    }
+    .module-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .module-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .module-link {
+      text-decoration: none;
+      color: #cbd5e1;
+      padding: 0.35rem 0.75rem;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .module-link:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+    .module-link.current {
+      background: #0d9488;
+      color: #fff;
+      border-color: #14b8a6;
+    }
+    .module-link.nb-badge {
+      background: rgba(37, 99, 235, 0.25);
+      border-color: rgba(96, 165, 250, 0.4);
+      color: #93c5fd;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #0f766e 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 2.6rem 1.5rem 2.2rem;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+    .hero h1 {
+      margin: 0.4rem 0 0.75rem;
+      font-size: clamp(1.7rem, 3.1vw, 2.45rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 740px;
+      color: #e0f2fe;
+      font-size: 1.04rem;
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .theme-btn {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      padding: 0.55rem 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,0.28); }
+
+    .layout {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 940px) {
+      .layout { grid-template-columns: 1fr; }
+      aside.sidebar { position: static !important; }
+    }
+
+    aside.sidebar {
+      position: sticky;
+      top: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .sidebar h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 0.85rem;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .toc-list a {
+      display: block;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.89rem;
+      padding: 0.4rem 0.65rem;
+      border-radius: 7px;
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .toc-list a:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .toc-list a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+    .sidebar-next {
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-light);
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 2.25rem;
+    }
+    section.chapter {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+    @media (max-width: 600px) {
+      section.chapter { padding: 1.35rem; }
+    }
+    .chapter-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.4rem;
+    }
+    section.chapter h2 {
+      margin: 0.2rem 0 1rem;
+      font-size: 1.62rem;
+      line-height: 1.28;
+    }
+    section.chapter h3 {
+      margin: 1.5rem 0 0.6rem;
+      font-size: 1.18rem;
+    }
+
+    .callout {
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      margin: 1.15rem 0;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+    .callout.howto {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .callout-title {
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.96rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--surface-alt);
+      padding: 0.14rem 0.4rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-light);
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1rem 1.2rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      margin: 1rem 0;
+    }
+
+    .widget {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+      margin: 1.25rem 0;
+    }
+    .widget-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .widget-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .widget-guide {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      align-items: center;
+    }
+    label.field-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 0.3rem;
+      color: var(--text-muted);
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.93rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+    .regex-input-group {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 0.6rem;
+      font-family: var(--font-mono);
+    }
+    .regex-input-group span.slash {
+      color: var(--text-muted);
+      font-weight: 700;
+      user-select: none;
+    }
+    .regex-input-group input {
+      border: none;
+      background: transparent;
+      padding: 0.6rem 0.45rem;
+    }
+    .regex-input-group input:focus { outline: none; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.52rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.05s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: translateY(1px); }
+    .btn.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn.secondary:hover { background: var(--surface-alt); }
+    .btn.accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn.sm {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.82rem;
+    }
+    .chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover, .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .highlight-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.93rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 3.2rem;
+      line-height: 1.75;
+    }
+    mark.m0 {
+      background: var(--match-0);
+      border-bottom: 2px solid var(--match-0-border);
+      color: inherit;
+      border-radius: 3px;
+      padding: 0.05rem 0.1rem;
+    }
+    mark.m1 {
+      background: var(--match-1);
+      border-bottom: 2px solid var(--match-1-border);
+      color: inherit;
+      border-radius: 3px;
+      padding: 0.05rem 0.1rem;
+    }
+
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .exercise-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .diff-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .diff-badge.med { background: var(--warn-soft); color: var(--warn); }
+    .diff-badge.hard { background: var(--danger-soft); color: var(--danger); }
+
+    .feedback-box {
+      margin-top: 0.65rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .feedback-box.ok {
+      display: block;
+      background: var(--success-soft);
+      border: 1px solid var(--success);
+      color: var(--text);
+    }
+    .feedback-box.bad {
+      display: block;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn);
+      color: var(--text);
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .quiz-q {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 1.1rem;
+      margin-bottom: 1rem;
+    }
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+    }
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      background: var(--surface-alt);
+      transition: border-color 0.15s;
+    }
+    .quiz-opt:hover { border-color: var(--primary); }
+    .quiz-exp {
+      margin-top: 0.55rem;
+      font-size: 0.88rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .next-banner {
+      background: linear-gradient(135deg, var(--accent-soft), var(--primary-soft));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border-light);
+    }
+</style>
+<script type="text/javascript" nonce="0d17b18f385d4b5baba8e64c0cb" src="//local.adguard.org?ts=1797433331827&amp;type=content-script&amp;dmn=contribution-qw.usercontent.google.com&amp;url=https%3A%2F%2Fcontribution-qw.usercontent.google.com%2Fdownload%3Fc%3DCgxiYXJkX3N0b3JhZ2USUBINcmVzcG9uc2VfZGF0YRo_CjBlOWY3NDdmYzM0M2YxMDg3MDAwNjYyYzFmZmFmMTMzNzA4YmJjYjYxNjUxNjY4ODISCxIHEOuVnuO6ERgB%26filename%3D02_regex_laboratorium_cwiczenia.html%26opi%3D103135050&amp;app=chrome.exe&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1&amp;stealth=1&amp;st-flash&amp;st-java&amp;st-dnt"></script><script type="text/javascript" nonce="0d17b18f385d4b5baba8e64c0cb" src="//local.adguard.org?ts=1797433331827&amp;name=AdGuard%20Assistant&amp;name=AdGuard%20Extra&amp;ust=Y29udHJpYnV0aW9uLXF3LnVzZXJjb250ZW50Lmdvb2dsZS5jb20ATiDj1XajtDAKTFZwtsk--RKfApFxlZX4gctrsfQQQKM.04HUzFhl39tTiL0bpxZTXg&amp;type=user-script"></script></head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <nav class="module-nav" aria-label="Nawigacja modułów kursu">
+    <div class="module-nav-inner">
+      <span><strong>Kurs: Wyrażenia Regularne i Python</strong></span>
+      <div class="module-links">
+        <a class="module-link" href="01_regex_teoria_symulatory.html">← 📘 Część 1: Teoria i Symulatory</a>
+        <a class="module-link current" href="02_regex_laboratorium_cwiczenia.html">🧪 Część 2: Laboratorium i Quiz</a>
+        <span class="module-link nb-badge" title="Uruchom ten plik w Jupyter Notebook lub Google Colab">📓 03_regex_python_laboratorium.ipynb</span>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="badge-pill">Moduł 2 z 2 • Zadania praktyczne, warsztat re.sub() i test wiedzy</span>
+        <h1>Laboratorium Wyrażeń Regularnych i Quiz</h1>
+        <p>Przećwicz w praktyce budowanie wzorców od podstaw, unikanie pułapek zachłanności, obsługę polskich znaków Unicode, asercje <em>lookahead/lookbehind</em> oraz zastępowanie tekstu w Pythonie. Każde zadanie posiada automatyczny walidator i link do debuggera <code>regex101.com</code>.</p>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" title="Przełącz motyw jasny/ciemny">🌓 Zmień motyw</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Spis treści">
+      <h2>Spis treści (Część 2)</h2>
+      <ul class="toc-list" id="tocList">
+        <li><a href="#instrukcja-lab">0. Jak pracować w laboratorium?</a></li>
+        <li><a href="#laboratorium">1. Zestaw 8 zadań praktycznych</a></li>
+        <li><a href="#warsztat-sub">2. Warsztat re.sub() na żywo</a></li>
+        <li><a href="#quiz">3. Quiz sprawdzający wiedzę</a></li>
+      </ul>
+      <div class="sidebar-next">
+        <a class="btn secondary" style="width:100%;" href="01_regex_teoria_symulatory.html">← Wróć do Części 1 (Teoria)</a>
+      </div>
+    </aside>
+
+    <main>
+      <!-- SEKCJA 0: INSTRUKCJA -->
+      <section class="chapter" id="instrukcja-lab">
+        <span class="chapter-tag">Start • Instrukcja pracy</span>
+        <h2>Jak korzystać z tego arkusza laboratoryjnego?</h2>
+        <div class="callout howto">
+          <div class="callout-title">🛠️ Zasady pracy z zadaniami i narzędziami zewnętrznymi</div>
+          <ul style="margin:0.35rem 0 0;">
+            <li><strong>Podgląd na żywo i walidator (Sekcja 1):</strong> W każdym z 8 zadań wpisuj wzorzec w pole <code>/wzorzec/</code>. Dopasowane fragmenty podświetlają się natychmiast. Kliknij <code>Sprawdź rozwiązanie</code>, aby zweryfikować, czy Twój wzorzec znajduje <strong>dokładnie wszystkie</strong> oczekiwane elementy i nie łapie fałszywych trafień.</li>
+            <li><strong>Szybki powrót do teorii:</strong> Przy każdym zadaniu znajdziesz przycisk <code>📖 Teoria ↗</code>, który otwiera odpowiedni rozdział w pliku <a href="01_regex_teoria_symulatory.html"><code>01_regex_teoria_symulatory.html</code></a>.</li>
+            <li><strong>Debugowanie w <code>regex101.com</code>:</strong> Przycisk <code>Otwórz w regex101.com ↗</code> przenosi Twój aktualny wzorzec i tekst testowy bezpośrednio do zewnętrznego debuggera w trybie <strong>Python</strong> (<code>flavor=python</code>).</li>
+            <li><strong>Praca w prawdziwym środowisku Pythona:</strong> Po rozwiązaniu zadań tutaj otwórz plik <code>03_regex_python_laboratorium.ipynb</code> w Jupyter Notebook lub Google Colab, aby przetestować te same zadania bezpośrednio w interpreterze Pythona z automatycznymi testami <code>assert</code>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SEKCJA 1: 8 ZADAŃ PRAKTYCZNYCH -->
+      <section class="chapter" id="laboratorium">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+          <div>
+            <span class="chapter-tag">Sekcja 1 • Trening praktyczny</span>
+            <h2 style="margin-bottom:0.4rem;">Laboratorium ćwiczeń (8 zadań)</h2>
+          </div>
+          <div class="score-pill" id="labProgress">Zaliczono: 0 / 8 zadań</div>
+        </div>
+        <p>Rozwiąż zadania po kolei — od najprostszych wzorców po asercje <em>lookaround</em> i odwołania wsteczne.</p>
+        <div id="exercisesContainer"></div>
+      </section>
+
+      <!-- SEKCJA 2: WARSZTAT RE.SUB() -->
+      <section class="chapter" id="warsztat-sub">
+        <span class="chapter-tag">Sekcja 2 • Transformacja i czyszczenie danych</span>
+        <h2>Mini-Warsztat <code>re.sub()</code>: Zamiana i anonimizacja</h2>
+        <p>Jednym z najczęstszych zastosowań wyrażeń regularnych w Pythonie jest czyszczenie danych za pomocą funkcji <code>re.sub(wzorzec, zamiennik, tekst)</code>. W napisie zastępującym możesz odwoływać się do grup złapanych nawiasami okrągłymi <code>(...)</code> przy użyciu zapisu <code>\1</code>, <code>\2</code> itd.</p>
+
+        <div class="widget">
+          <div class="widget-header">
+            <span class="widget-title">🧹 Interaktywny Warsztat <code>re.sub()</code></span>
+          </div>
+          <div class="widget-guide">
+            <strong>Jak korzystać:</strong> Wybierz gotowy scenariusz czyszczenia danych albo wpisz własny wzorzec i tekst zastępujący (użyj <code>\1</code>, <code>\2</code>, aby zachować wybrane fragmenty oryginalnego tekstu). Poniżej zobaczysz wynik przekształcenia oraz gotowy kod Pythona.
+          </div>
+          <div class="chip-bar" id="subPresets">
+            <button type="button" class="chip active"
+              data-pat="(\d&#123;2&#125;)\.(\d&#123;2&#125;)\.(\d&#123;4&#125;)"
+              data-repl="\3-\2-\1"
+              data-text="Spotkanie zaplanowano na 16.12.2026, a egzamin odbędzie się 24.01.2027.">1. Format daty (DD.MM.YYYY → YYYY-MM-DD)</button>
+            <button type="button" class="chip"
+              data-pat="([\w.+-]+)@([\w.-]+)"
+              data-repl="[ANONIM]@\2"
+              data-text="Zgłoszenia wysłali: marek.nowak@firma.pl oraz katarzyna@uczelnia.edu.pl.">2. Anonimizacja e-maili (zachowaj domenę)</button>
+            <button type="button" class="chip"
+              data-pat="&lt;[^&gt;]+&gt;"
+              data-repl=""
+              data-text="&lt;p&gt;To jest &lt;strong&gt;ważny&lt;/strong&gt; komunikat dla &lt;em&gt;studentów&lt;/em&gt;.&lt;/p&gt;">3. Usunięcie tagów HTML</button>
+            <button type="button" class="chip"
+              data-pat="\b(\d&#123;2&#125;)\d&#123;7&#125;(\d&#123;2&#125;)\b"
+              data-repl="\1*******\2"
+              data-text="Numer PESEL pacjenta: 98051212345, opiekuna: 72110398765.">4. Maskowanie numerów PESEL</button>
+          </div>
+          <div class="field-row">
+            <div style="flex:2; min-width:220px;">
+              <label class="field-label" for="subPat">Szukany wzorzec (<code>pattern</code>):</label>
+              <input type="text" id="subPat" value="(\d&#123;2&#125;)\.(\d&#123;2&#125;)\.(\d&#123;4&#125;)" />
+            </div>
+            <div style="flex:1; min-width:180px;">
+              <label class="field-label" for="subRepl">Tekst zastępujący (<code>repl</code>):</label>
+              <input type="text" id="subRepl" value="\3-\2-\1" />
+            </div>
+          </div>
+          <label class="field-label" for="subText">Tekst wejściowy:</label>
+          <textarea id="subText" rows="2">Spotkanie zaplanowano na 16.12.2026, a egzamin odbędzie się 24.01.2027.</textarea>
+          <div id="subErr" class="error-msg" style="color:var(--danger); font-size:0.88rem; margin-top:0.35rem;"></div>
+          <label class="field-label" style="margin-top:0.75rem;">Wynik po wykonaniu <code>re.sub()</code>:</label>
+          <div class="highlight-box" id="subOut" style="border-left:4px solid var(--success);"></div>
+          <label class="field-label" style="margin-top:0.75rem;">Kod Pythona:</label>
+          <pre id="subPyCode" style="margin-top:0.3rem;"></pre>
+        </div>
+      </section>
+
+      <!-- SEKCJA 3: QUIZ -->
+      <section class="chapter" id="quiz">
+        <span class="chapter-tag">Sekcja 3 • Podsumowanie</span>
+        <h2>Quiz sprawdzający wiedzę (8 pytań)</h2>
+        <p>Zaznacz po jednej odpowiedzi w każdym pytaniu i kliknij <strong>Sprawdź wynik quizu</strong>, aby otrzymać punktację wraz ze szczegółowymi wyjaśnieniami.</p>
+        <div id="quizContainer"></div>
+        <div class="field-row" style="margin-top:1rem;">
+          <button type="button" class="btn" id="gradeQuizBtn">Sprawdź wynik quizu</button>
+          <span id="quizScore" style="font-weight:700; font-size:1.05rem;"></span>
+        </div>
+      </section>
+
+      <div class="next-banner">
+        <div>
+          <strong style="font-size:1.1rem;">Chcesz uruchomić kod bezpośrednio w Pythonie?</strong>
+          <p style="margin:0.3rem 0 0; color:var(--text-muted); font-size:0.94rem;">Otwórz dołączony plik <code>03_regex_python_laboratorium.ipynb</code> w środowisku Jupyter Notebook lub Google Colab.</p>
+        </div>
+        <a class="btn secondary" href="01_regex_teoria_symulatory.html">← Powrót do Części 1: Teoria i Symulatory</a>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    Interaktywny materiał dydaktyczny • Część 2 z 2: Laboratorium Ćwiczeń i Quiz • Wyrażenia regularne i Python
+  </footer>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightMatches(text, regex) {
+      let out = "";
+      let lastIdx = 0;
+      let count = 0;
+      const flags = regex.flags.includes("g") ? regex.flags : regex.flags + "g";
+      const re = new RegExp(regex.source, flags);
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        if (m[0].length === 0) {
+          re.lastIndex++;
+          continue;
+        }
+        out += escapeHtml(text.slice(lastIdx, m.index));
+        const cls = count % 2 === 0 ? "m0" : "m1";
+        out += `<mark class="${cls}" title="Dopasowanie #${count + 1}">${escapeHtml(m[0])}</mark>`;
+        lastIdx = m.index + m[0].length;
+        count++;
+      }
+      out += escapeHtml(text.slice(lastIdx));
+      return { html: out, count };
+    }
+
+    // Theme & Progress
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const root = document.documentElement;
+      root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    window.addEventListener("scroll", () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+      document.getElementById("progressBar").style.width = pct + "%";
+
+      const sections = document.querySelectorAll("section.chapter");
+      const links = document.querySelectorAll("#tocList a");
+      let currentId = "";
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 140) currentId = sec.id;
+      });
+      links.forEach(a => {
+        a.classList.toggle("active", a.getAttribute("href") === "#" + currentId);
+      });
+    });
+
+    // 8 Exercises
+    const exercises = [
+      {
+        id: 1,
+        title: "Zadanie 1: Numery indeksów studenckich",
+        diff: "Podstawowy",
+        diffClass: "",
+        theoryHref: "01_regex_teoria_symulatory.html#skladnia",
+        desc: "Napisz wyrażenie dopasowujące wszystkie 6-cyfrowe numery indeksów (np. <code>419820</code>), ale ignorujące dłuższe liczby (np. <code>12345678</code>) oraz liczby 4-cyfrowe (np. <code>2026</code>).",
+        text: "Lista przyjętych (rok 2026): Anna Kowalska (419820), Piotr Nowak (398112), kod przelewu: 12345678, Ewa Zielińska (420015).",
+        expected: ["419820", "398112", "420015"],
+        hint: "Użyj granic słowa \\b po obu stronach oraz dokładnego kwantyfikatora liczby powtórzeń \\d{6}."
+      },
+      {
+        id: 2,
+        title: "Zadanie 2: Polskie tablice rejestracyjne",
+        diff: "Podstawowy",
+        diffClass: "",
+        theoryHref: "01_regex_teoria_symulatory.html#skladnia",
+        desc: "Dopasuj numery rejestracyjne składające się z 2 lub 3 wielkich liter (wyróżnik powiatu), pojedynczej spacji oraz 4 lub 5 znaków (wielkich liter lub cyfr).",
+        text: "Na parkingu stoją: WE 4589A, KR 12345, WPR 99XY, oraz błędny wpis: ab 1234 i sam numer 99812.",
+        expected: ["WE 4589A", "KR 12345", "WPR 99XY"],
+        hint: "Połącz klasy znaków i kwantyfikatory zakresowe: \\b[A-Z]{2,3} [A-Z0-9]{4,5}\\b."
+      },
+      {
+        id: 3,
+        title: "Zadanie 3: Pułapka zachłanności — cytaty w cudzysłowach",
+        diff: "Średni",
+        diffClass: "med",
+        theoryHref: "01_regex_teoria_symulatory.html#zachlannosc",
+        desc: "Wyodrębnij każdy cytat ujęty w cudzysłowy podwójne osobno (wraz z cudzysłowami). Uważaj, aby wzorzec nie połączył obu cytatów w jeden długi fragment!",
+        text: 'Profesor powiedział: "Wyrażenia regularne są potężne", a student dodał: "Gdy pamięta się o leniwości!".',
+        expected: ['"Wyrażenia regularne są potężne"', '"Gdy pamięta się o leniwości!"'],
+        hint: 'Zastosuj kwantyfikator leniwy ".*?" lub zanegowaną klasę znaków "[^"]*".'
+      },
+      {
+        id: 4,
+        title: "Zadanie 4: Polskie imiona i nazwiska (Unicode)",
+        diff: "Średni",
+        diffClass: "med",
+        theoryHref: "01_regex_teoria_symulatory.html#unicode",
+        desc: "Dopasuj pary „Imię Nazwisko” zaczynające się od wielkiej litery (również polskiej, np. Ł, Ś, Ż), po której następują małe litery. Ignoruj skróty pisane samymi wielkimi literami (np. UW PAN).",
+        text: "Prelegenci konferencji: Łukasz Świątek, Żaneta Źrebak, Jan Kowalski oraz organizatorzy: UW PAN.",
+        expected: ["Łukasz Świątek", "Żaneta Źrebak", "Jan Kowalski"],
+        hint: "Skorzystaj z właściwości Unicode dla wielkich i małych liter: \\p{Lu}\\p{Ll}+ \\p{Lu}\\p{Ll}+."
+      },
+      {
+        id: 5,
+        title: "Zadanie 5: Ceny w złotych z opcjonalnymi groszami",
+        diff: "Średni",
+        diffClass: "med",
+        theoryHref: "01_regex_teoria_symulatory.html#skladnia",
+        desc: "Dopasuj wszystkie kwoty zapisane jako liczba całkowita lub liczba z przecinkiem i dokładnie dwoma miejscami po przecinku, zakończone spacją i symbolem <code>zł</code>.",
+        text: "Koszyk: książka 49,99 zł, długopis 5 zł, wysyłka 12,50 zł, rabat 10%, waga 2,5 kg.",
+        expected: ["49,99 zł", "5 zł", "12,50 zł"],
+        hint: "Użyj grupy nieprzechwytującej z kwantyfikatorem opcjonalności ?: np. \\b\\d+(?:,\\d{2})? zł\\b."
+      },
+      {
+        id: 6,
+        title: "Zadanie 6: Ekstrakcja samych liczb przed 'zł' (Lookahead)",
+        diff: "Średni",
+        diffClass: "med",
+        theoryHref: "01_regex_teoria_symulatory.html#lookaround",
+        desc: "Wyodrębnij <strong>wyłącznie same wartości liczbowe</strong> cen z Zadania 5 — bez spacji i bez słowa <code>zł</code> — używając pozytywnej asercji w przód (<em>positive lookahead</em>).",
+        text: "Koszyk: książka 49,99 zł, długopis 5 zł, wysyłka 12,50 zł, rabat 10%, waga 2,5 kg.",
+        expected: ["49,99", "5", "12,50"],
+        hint: "Dodaj na końcu wzorca z Zadania 5 asercję (?=\\s*zł\\b) zamiast dopasowywać słowo zł bezpośrednio."
+      },
+      {
+        id: 7,
+        title: "Zadanie 7: Identyfikatory po prefiksie 'ID-' (Lookbehind)",
+        diff: "Zaawansowany",
+        diffClass: "hard",
+        theoryHref: "01_regex_teoria_symulatory.html#lookaround",
+        desc: "Wyodrębnij <strong>tylko 4-cyfrowe numery</strong>, które są bezpośrednio poprzedzone prefiksem <code>ID-</code> (bez samego prefiksu <code>ID-</code> w wyniku!). Ignoruj numery po <code>NR-</code> oraz wolnostojące liczby.",
+        text: "Zgłoszenia: ID-7410 (pilne), NR-7410 (archiwum), ID-0092 (nowe), pokój 1024.",
+        expected: ["7410", "0092"],
+        hint: "Użyj pozytywnej asercji wstecz (positive lookbehind): (?<=\\bID-)\\d{4}\\b."
+      },
+      {
+        id: 8,
+        title: "Zadanie 8: Wykrywanie powtórzonych słów (Backreference)",
+        diff: "Zaawansowany",
+        diffClass: "hard",
+        theoryHref: "01_regex_teoria_symulatory.html#skladnia",
+        desc: "Znajdź w tekście przypadkowo powtórzone dwa razy z rzędu identyczne wyrazy (np. <code>bardzo bardzo</code> lub <code>i i</code>).",
+        text: "Ten artykuł jest bardzo bardzo ciekawy i i zawiera praktyczne praktyczne przykłady.",
+        expected: ["bardzo bardzo", "i i", "praktyczne praktyczne"],
+        hint: "Przechwyć słowo do grupy nr 1 (\\p{L}+), dopasuj odstęp \\s+, a następnie użyj odwołania wstecznego \\1 oraz granic słowa \\b."
+      }
+    ];
+
+    const solvedSet = new Set();
+    function updateLabScore() {
+      document.getElementById("labProgress").textContent = `Zaliczono: ${solvedSet.size} / ${exercises.length} zadań`;
+    }
+
+    const exContainer = document.getElementById("exercisesContainer");
+    exercises.forEach(ex => {
+      const card = document.createElement("div");
+      card.className = "exercise-card";
+      card.innerHTML = `
+        <div class="exercise-head">
+          <strong>${ex.title}</strong>
+          <div style="display:flex; gap:0.45rem; align-items:center;">
+            <a class="btn secondary sm" href="${ex.theoryHref}" title="Przejdź do odpowiedniego rozdziału w Części 1">📖 Teoria ↗</a>
+            <span class="diff-badge ${ex.diffClass}">${ex.diff}</span>
+          </div>
+        </div>
+        <p style="margin:0.3rem 0 0.75rem; font-size:0.95rem;">${ex.desc}</p>
+        <div class="highlight-box" id="exPreview${ex.id}" style="margin-bottom:0.75rem;">${escapeHtml(ex.text)}</div>
+        <div class="field-row">
+          <div class="regex-input-group" style="flex:1; min-width:220px;">
+            <span class="slash">/</span>
+            <input type="text" id="exInput${ex.id}" placeholder="Wpisz wyrażenie regularne..." />
+            <span class="slash">/gu</span>
+          </div>
+          <button type="button" class="btn sm" id="exCheck${ex.id}">Sprawdź rozwiązanie</button>
+          <button type="button" class="btn secondary sm" id="exHintBtn${ex.id}">💡 Podpowiedź</button>
+          <a class="btn secondary sm" id="ex101_${ex.id}" target="_blank" rel="noopener">Otwórz w regex101.com ↗</a>
+        </div>
+        <div class="feedback-box" id="exFeedback${ex.id}"></div>
+      `;
+      exContainer.appendChild(card);
+
+      const inp = document.getElementById(`exInput${ex.id}`);
+      const prev = document.getElementById(`exPreview${ex.id}`);
+      const fb = document.getElementById(`exFeedback${ex.id}`);
+      const link101 = document.getElementById(`ex101_${ex.id}`);
+
+      function syncEx() {
+        const url = `https://regex101.com/?regex=${encodeURIComponent(inp.value)}&testString=${encodeURIComponent(ex.text)}&flavor=python&flags=gm`;
+        link101.href = url;
+        if (!inp.value) {
+          prev.textContent = ex.text;
+          return;
+        }
+        try {
+          const re = new RegExp(inp.value, "gu");
+          prev.innerHTML = highlightMatches(ex.text, re).html;
+        } catch (e) {
+          prev.textContent = ex.text;
+        }
+      }
+
+      inp.addEventListener("input", syncEx);
+      syncEx();
+
+      document.getElementById(`exHintBtn${ex.id}`).addEventListener("click", () => {
+        fb.className = "feedback-box bad";
+        fb.innerHTML = `<strong>Podpowiedź:</strong> <code>${escapeHtml(ex.hint)}</code>`;
+      });
+
+      document.getElementById(`exCheck${ex.id}`).addEventListener("click", () => {
+        if (!inp.value.trim()) {
+          fb.className = "feedback-box bad";
+          fb.textContent = "Najpierw wpisz wyrażenie regularne w pole tekstowe.";
+          return;
+        }
+        try {
+          const re = new RegExp(inp.value, "gu");
+          const found = [...ex.text.matchAll(re)].map(m => m[0]);
+          const isOk = found.length === ex.expected.length && found.every((v, i) => v === ex.expected[i]);
+          if (isOk) {
+            solvedSet.add(ex.id);
+            updateLabScore();
+            fb.className = "feedback-box ok";
+            fb.innerHTML = `✅ <strong>Brawo! Zadanie zaliczone.</strong> Twój wzorzec poprawnie wyodrębnił wszystkie ${found.length} oczekiwane elementy: <code>${escapeHtml(JSON.stringify(found))}</code>.`;
+          } else {
+            fb.className = "feedback-box bad";
+            fb.innerHTML = `⚠️ <strong>Jeszcze nie całkiem.</strong><br/>Twój wzorzec dopasował: <code>${escapeHtml(JSON.stringify(found))}</code><br/>Oczekiwany wynik to: <code>${escapeHtml(JSON.stringify(ex.expected))}</code>`;
+          }
+        } catch (e) {
+          fb.className = "feedback-box bad";
+          fb.textContent = "Błąd składni wyrażenia regularnego: " + e.message;
+        }
+      });
+    });
+
+    // Mini-Workshop re.sub()
+    const subPat = document.getElementById("subPat");
+    const subRepl = document.getElementById("subRepl");
+    const subText = document.getElementById("subText");
+    const subOut = document.getElementById("subOut");
+    const subErr = document.getElementById("subErr");
+    const subPyCode = document.getElementById("subPyCode");
+
+    function updateSubWorkshop() {
+      subErr.textContent = "";
+      subPyCode.textContent = `import re\n\ntekst = ${JSON.stringify(subText.value)}\nwynik = re.sub(r"${subPat.value}", r"${subRepl.value}", tekst)\nprint(wynik)`;
+      try {
+        const re = new RegExp(subPat.value, "gu");
+        const jsRepl = subRepl.value.replace(/\\(\d+)/g, "$$$1");
+        subOut.textContent = subText.value.replace(re, jsRepl);
+      } catch (e) {
+        subErr.textContent = "Błąd składni wzorca: " + e.message;
+        subOut.textContent = subText.value;
+      }
+    }
+
+    [subPat, subRepl, subText].forEach(el => el.addEventListener("input", updateSubWorkshop));
+    document.querySelectorAll("#subPresets .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#subPresets .chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        subPat.value = chip.dataset.pat;
+        subRepl.value = chip.dataset.repl;
+        subText.value = chip.dataset.text;
+        updateSubWorkshop();
+      });
+    });
+    updateSubWorkshop();
+
+    // Quiz (8 questions)
+    const quizData = [
+      {
+        q: '1. Dlaczego w Pythonie wzorce regex zapisujemy niemal zawsze jako surowe napisy r"..."?',
+        opts: [
+          'Ponieważ bez przedrostka r moduł re w ogóle się nie uruchomi i rzuci SyntaxError.',
+          'Ponieważ bez r Python sam zinterpretuje sekwencje takie jak \\b lub \\n przed przekazaniem ich do silnika regex.',
+          'Ponieważ przedrostek r automatycznie włącza flagę ignorowania wielkości liter.'
+        ],
+        ans: 1,
+        exp: 'W zwykłym napisie Pythona "\\b" oznacza znak ASCII Backspace, a "\\n" znak nowej linii. Surowy napis r"\\b" przekazuje ukośnik dosłownie do silnika regex.'
+      },
+      {
+        q: '2. Jaki wynik zwróci re.findall(r"<.*>", "<em>tekst</em>")?',
+        opts: [
+          "['<em>', '</em>']",
+          "['<em>tekst</em>']",
+          "['tekst']"
+        ],
+        ans: 1,
+        exp: 'Kwantyfikator * jest domyślnie zachłanny (greedy) — pochłania cały tekst od pierwszego < aż do ostatniego > na końcu napisu.'
+      },
+      {
+        q: '3. Czym różni się re.match(r"\\d+", "abc 123") od re.search(r"\\d+", "abc 123")?',
+        opts: [
+          're.match zwróci None, ponieważ szuka wyłącznie od początku napisu, a re.search znajdzie 123.',
+          'Oba zwrócą dopasowanie 123, ale re.match działa szybciej.',
+          're.search sprawdza cały napis od początku do końca (jak fullmatch).'
+        ],
+        ans: 0,
+        exp: 're.match() kotwiczy wyszukiwanie na początku łańcucha (indeks 0). Ponieważ napis zaczyna się od "abc", match() zwraca None, podczas gdy search() przeszukuje cały tekst.'
+      },
+      {
+        q: '4. Który zapis jest poprawną klasą cyfr w standardzie POSIX?',
+        opts: [
+          '[:digit:]',
+          '[[:digit:]]',
+          '\\p{digit}'
+        ],
+        ans: 1,
+        exp: 'Elementy POSIX [:nazwa:] muszą być zawsze umieszczone wewnątrz nawiasów kwadratowych klasy znaków [...], stąd podwójne nawiasy: [[:digit:]].'
+      },
+      {
+        q: '5. Który zapis dopasuje dokładnie jedną wielką literę w dowolnym alfabecie Unicode (np. Ł, Ś, Ω, Д)?',
+        opts: [
+          '\\p{Lu}',
+          '[A-Z]',
+          '\\d{1}'
+        ],
+        ans: 0,
+        exp: 'Właściwość Unicode \\p{Lu} (Letter, Uppercase) obejmuje wszystkie wielkie litery we wszystkich alfabetach świata, podczas gdy [A-Z] działa tylko dla 26 liter alfabetu angielskiego.'
+      },
+      {
+        q: '6. Co musisz zrobić w Pythonie, aby używać składni \\p{L} oraz klas POSIX [[:alpha:]]?',
+        opts: [
+          'Nic — wbudowany moduł re wspiera je domyślnie od Pythona 3.8.',
+          'Zainstalować i zaimportować zewnętrzną bibliotekę regex (pip install regex).',
+          'Przekazać flagę re.POSIX do funkcji re.compile().'
+        ],
+        ans: 1,
+        exp: 'Standardowy moduł re nie obsługuje właściwości \\p{...} ani klas POSIX. Zewnętrzna biblioteka regex (w pełni zgodna z API modułu re) dodaje ich pełną obsługę.'
+      },
+      {
+        q: '7. Co dopasuje wyrażenie r"\\d+(?=\\s*EUR)" w tekście "Koszt: 150 EUR, zaliczka: 50 PLN"?',
+        opts: [
+          "['150 EUR']",
+          "['150']",
+          "['150', '50']"
+        ],
+        ans: 1,
+        exp: 'Zapis (?=\\s*EUR) to pozytywna asercja w przód (positive lookahead) o zerowej szerokości — sprawdza, czy po liczbie występuje EUR, ale nie włącza " EUR" do dopasowanego wyniku.'
+      },
+      {
+        q: '8. Co jest główną przyczyną tzw. katastrofalnego nawrotu (catastrophic backtracking) w silnikach NFA?',
+        opts: [
+          'Zastosowanie surowego napisu r"..." z polskimi znakami diakrytycznymi.',
+          'Zagnieżdżone kwantyfikatory dopasowujące ten sam fragment na wiele sposobów (np. (a+)+b) przy braku dopasowania na końcu tekstu.',
+          'Użycie grupy nieprzechwytującej (?:...) zamiast zwykłej grupy (...).'
+        ],
+        ans: 1,
+        exp: 'Zagnieżdżone niejednoznaczne kwantyfikatory typu (a+)+b powodują, że przy braku litery "b" silnik sprawdza wykładniczo wiele podziałów ciągu liter "a" (O(2^n)). Chronią przed tym grupy atomowe (?>...) lub kwantyfikatory zaborcze.'
+      }
+    ];
+
+    const qContainer = document.getElementById("quizContainer");
+    quizData.forEach((item, idx) => {
+      const div = document.createElement("div");
+      div.className = "quiz-q";
+      div.innerHTML = `
+        <strong>${item.q}</strong>
+        <div class="quiz-opts">
+          ${item.opts.map((opt, oIdx) => `
+            <label class="quiz-opt">
+              <input type="radio" name="q${idx}" value="${oIdx}" />
+              <span><code>${escapeHtml(opt)}</code></span>
+            </label>
+          `).join("")}
+        </div>
+        <div class="quiz-exp" id="qExp${idx}"></div>
+      `;
+      qContainer.appendChild(div);
+    });
+
+    document.getElementById("gradeQuizBtn").addEventListener("click", () => {
+      let score = 0;
+      quizData.forEach((item, idx) => {
+        const chosen = document.querySelector(`input[name="q${idx}"]:checked`);
+        const expEl = document.getElementById(`qExp${idx}`);
+        expEl.style.display = "block";
+        if (chosen && Number(chosen.value) === item.ans) {
+          score++;
+          expEl.style.background = "var(--success-soft)";
+          expEl.style.border = "1px solid var(--success)";
+          expEl.innerHTML = `✅ <strong>Poprawna odpowiedź!</strong> ${item.exp}`;
+        } else {
+          expEl.style.background = "var(--danger-soft)";
+          expEl.style.border = "1px solid var(--danger)";
+          expEl.innerHTML = `❌ <strong>Niepoprawnie.</strong> ${item.exp}`;
+        }
+      });
+      document.getElementById("quizScore").textContent = `Twój wynik: ${score} / ${quizData.length} pkt (${Math.round((score / quizData.length) * 100)}%)`;
+    });
+  </script>
+</body>
+</html>
